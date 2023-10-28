@@ -8,7 +8,7 @@
         <artifactId>spring-boot-starter-parent</artifactId>
         <groupId>org.springframework.boot</groupId>
         <relativePath/>
-        <version>3.1.4</version> <!-- lookup parent from repository -->
+        <version>3.1.5</version> <!-- lookup parent from repository -->
     </parent>
 
     <description>Skills showcase project.</description>
@@ -19,53 +19,13 @@
     <properties>
         <h2.version>2.0.204</h2.version>
         <java.version>17</java.version>
-        <junit.platform.version>1.9.0</junit.platform.version>
-        <jwt.version>0.11.2</jwt.version>
+        <junit.platform.version>1.9.2</junit.platform.version>
+        <jwt.version>0.11.5</jwt.version>
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <restassured.version>5.3.2</restassured.version>
     </properties>
 
-    <build>
-        <plugins>
-            <plugin>
-                <artifactId>spring-boot-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <configuration>
-                            <profiles>
-                                <profile>acceptance</profile>
-                            </profiles>
-                        </configuration>
-                        <goals>
-                            <goal>start</goal>
-                        </goals>
-                        <id>pre-integration-test</id>
-                    </execution>
-                    <execution>
-                        <goals>
-                            <goal>stop</goal>
-                        </goals>
-                        <id>post-integration-test</id>
-                    </execution>
-                </executions>
-                <groupId>org.springframework.boot</groupId>
-            </plugin>
-            <plugin>
-                <artifactId>maven-failsafe-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>integration-test</goal>
-                            <goal>verify</goal>
-                        </goals>
-                    </execution>
-                </executions>
-                <groupId>org.apache.maven.plugins</groupId>
-                <version>3.1.0</version>
-            </plugin>
-        </plugins>
-    </build>
     <dependencies>
         <!-- SPRING -->
         <dependency>
@@ -76,6 +36,12 @@
         <dependency>
             <artifactId>spring-boot-starter-web</artifactId>
             <groupId>org.springframework.boot</groupId>
+            <exclusions>
+                <exclusion>
+                    <groupId>commons-logging</groupId>
+                    <artifactId>commons-logging</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <artifactId>spring-boot-starter-data-jdbc</artifactId>
@@ -174,4 +140,44 @@
     </dependencies>
 
 
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <configuration>
+                            <profiles>
+                                <profile>acceptance</profile>
+                            </profiles>
+                        </configuration>
+                        <goals>
+                            <goal>start</goal>
+                        </goals>
+                        <id>pre-integration-test</id>
+                    </execution>
+                    <execution>
+                        <goals>
+                            <goal>stop</goal>
+                        </goals>
+                        <id>post-integration-test</id>
+                    </execution>
+                </executions>
+                <groupId>org.springframework.boot</groupId>
+            </plugin>
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                    </execution>
+                </executions>
+                <groupId>org.apache.maven.plugins</groupId>
+                <version>3.1.0</version>
+            </plugin>
+        </plugins>
+    </build>
 </project>
