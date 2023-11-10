@@ -29,12 +29,8 @@ class LoginUserFeatureIT extends AcceptanceTest {
                         .post("/auth/");
 
         // Then:
-        // The code must be 200
-        assertThat(response).hasStatusCode(HttpStatus.OK);
-
-        // And:
-        // The response must contain the jwt associated with the user
-        assertThat(response).hasNonEmptyJsonPath("token");
+        // The code must be 200 and the response must contain the jwt associated with the user
+        assertThat(response).hasStatusCode(HttpStatus.OK).hasNonEmptyJsonPath("token");
     }
 
     @Test
@@ -42,7 +38,7 @@ class LoginUserFeatureIT extends AcceptanceTest {
     void login_wrong_credentials_result_bad_request() {
         // Given:
         // An existing credentials with username, password
-        final var requestParameters = Map.of("username" , "12345" , "email" , "12345@email.com");
+        final var requestParameters = Map.of("username", "12345", "email", "12345@email.com");
 
         // When:
         // A login request is sent to /auth
@@ -51,13 +47,9 @@ class LoginUserFeatureIT extends AcceptanceTest {
                         .post("/auth/");
 
         // Then:
-        // The code must be 400
+        // The code must be 400 and The response must contain the jwt associated with the user
 
-        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST);
-
-        // And:
-        // The response must contain the jwt associated with the user
-        assertThat(response).hasNonEmptyJsonPath("timestamp").hasJsonPathValue("type" , "WRONG_PARAMETERS")
-                .hasJsonPathValue("reason" , "Wrong user credentials");
+        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasNonEmptyJsonPath("timestamp")
+                .hasJsonPathValue("type", "WRONG_PARAMETERS").hasJsonPathValue("reason", "Wrong user credentials");
     }
 }

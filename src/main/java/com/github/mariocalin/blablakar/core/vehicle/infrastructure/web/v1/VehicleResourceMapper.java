@@ -7,7 +7,8 @@ import org.springframework.stereotype.Component;
 public class VehicleResourceMapper {
 
     public VehicleResource mapToResource(final Vehicle vehicle) {
-        return new VehicleResource(vehicle.getId().value().toString(), vehicle.getOwnerId().value().toString(), vehicle.getModel().value(),
-                vehicle.getSeats().value(), vehicle.getRegistrationDate().value(), vehicle.getLicensePlate().value());
+        return new VehicleResource(vehicle.getId().value().getPlainValue(), vehicle.getOwnerId().value().getPlainValue(),
+                vehicle.getModel().value(), vehicle.getSeats().value(), vehicle.getRegistrationDate().value(),
+                vehicle.getLicensePlate().value());
     }
 }

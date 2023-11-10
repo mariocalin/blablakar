@@ -6,8 +6,6 @@ import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDate;
@@ -18,8 +16,6 @@ import static com.github.mariocalin.blablakar.utils.RestAssuredResponseAssert.as
 
 @TestMethodOrder(OrderAnnotation.class)
 class CreateVehicleFeatureIT extends AcceptanceTest {
-
-    private final static Logger logger = LoggerFactory.getLogger(CreateVehicleFeatureIT.class);
 
     private final String licensePlate = "ES1234ART";
 
@@ -33,10 +29,10 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
 
         final var registrationDate = LocalDate.now();
 
-        requestParameters.put("model" , "Dacia Sandero");
-        requestParameters.put("registrationDate" , registrationDate);
-        requestParameters.put("seats" , 4);
-        requestParameters.put("licensePlate" , this.licensePlate);
+        requestParameters.put("model", "Dacia Sandero");
+        requestParameters.put("registrationDate", registrationDate);
+        requestParameters.put("seats", 4);
+        requestParameters.put("licensePlate", this.licensePlate);
 
         // When
         // A POST request with the parameters is sent to /v1/vehicle/
@@ -52,9 +48,9 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         // And the model
         // And the seats
         assertThat(response).hasStatusCode(HttpStatus.CREATED).hasNonEmptyJsonPath("id")
-                .hasJsonPathValue("ownerId" , getCurrentUserId().value().getPlainValue()).hasJsonPathValue("model" , "Dacia Sandero")
-                .hasJsonPathIntegerValue("seats" , 4).hasJsonPathValue("licensePlate" , "ES1234ART")
-                .hasJsonPathValue("registrationDate" , registrationDate.toString());
+                .hasJsonPathValue("ownerId", getCurrentUserId().value().getPlainValue()).hasJsonPathValue("model", "Dacia Sandero")
+                .hasJsonPathIntegerValue("seats", 4).hasJsonPathValue("licensePlate", "ES1234ART")
+                .hasJsonPathValue("registrationDate", registrationDate.toString());
 
         final var vehicleId = response.jsonPath().getString("id");
 
@@ -73,10 +69,10 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
 
         final var registrationDate = LocalDate.now();
 
-        requestParameters.put("model" , "Dacia Logan");
-        requestParameters.put("registrationDate" , registrationDate);
-        requestParameters.put("seats" , 4);
-        requestParameters.put("licensePlate" , this.licensePlate);
+        requestParameters.put("model", "Dacia Logan");
+        requestParameters.put("registrationDate", registrationDate);
+        requestParameters.put("seats", 4);
+        requestParameters.put("licensePlate", this.licensePlate);
 
         // When
         // A POST request with the parameters is sent to /v1/vehicle/
@@ -87,8 +83,8 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         // Then
         // The code must be 400 - bad request
         // And the response
-        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type" , "WRONG_PARAMETERS")
-                .hasJsonPathValue("reason" , "License plate already exists");
+        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type", "WRONG_PARAMETERS")
+                .hasJsonPathValue("reason", "License plate already exists");
     }
 
     @Test
@@ -101,8 +97,8 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
 
         final var registrationDate = LocalDate.now();
 
-        requestParameters.put("registrationDate" , registrationDate);
-        requestParameters.put("licensePlate" , this.licensePlate);
+        requestParameters.put("registrationDate", registrationDate);
+        requestParameters.put("licensePlate", this.licensePlate);
 
         // When
         // A POST request with the parameters is sent to /v1/vehicle/
@@ -113,7 +109,7 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         // Then
         // The code must be 400 - bad request
         // And the response
-        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type" , "WRONG_PARAMETERS")
+        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type", "WRONG_PARAMETERS")
                 .hasNonEmptyJsonPath("error.model").hasNonEmptyJsonPath("error.seats");
     }
 }

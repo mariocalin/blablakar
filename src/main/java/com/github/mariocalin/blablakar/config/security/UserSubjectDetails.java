@@ -35,7 +35,7 @@ public class UserSubjectDetails implements UserDetailsService {
     }
 
     private SpringUserSubject fromUser(final User user) {
-        return new SpringUserSubject(user.getUserId().value().toString(), user.getUserName().value(), user.getPassword().value(),
+        return new SpringUserSubject(user.getUserId().value().getPlainValue(), user.getUserName().value(), user.getPassword().value(),
                 Collections.emptyList());
     }
 }
