@@ -2,6 +2,8 @@ package com.github.mariocalin.blablakar.core.arch;
 
 import java.util.Objects;
 import java.util.Optional;
+import java.util.function.Consumer;
+import java.util.function.Function;
 
 public final class CommandResult<R, E> {
 
@@ -38,8 +40,37 @@ public final class CommandResult<R, E> {
         return Optional.ofNullable(errorValue).orElseThrow(IllegalAccessError::new);
     }
 
+    public void handle(final Consumer<? super R> successConsumer, final Consumer<? super E> errorConsumer) {
+        if (isSuccess()) {
+            successConsumer.accept(successValue);
+        } else {
+            errorConsumer.accept(errorValue);
+        }
+    }
+
     public R getSuccessValue() {
-        return Optional.ofNullable(successValue).orElseThrow(IllegalAccessError::new);
+        return Objects.requireNonNull(successValue);
+    }
+
+    public <T> CommandResult<T, E> map(final Function<? super R, ? extends T> mapper) {
+        Objects.requireNonNull(mapper);
+        if (isSuccess()) {
+            return CommandResult.ok(mapper.apply(successValue));
+        } else {
+            return CommandResult.error(errorValue);
+        }
+    }
+
+    public R orElseGet(final Function<? super E, ? extends R> errorMapper) {
+        return isSuccess() ? successValue : errorMapper.apply(errorValue);
+    }
+
+    public R orElseThrow(final Function<E, ? extends RuntimeException> exceptionFunction) {
+        if (isSuccess()) {
+            return successValue;
+        } else {
+            throw exceptionFunction.apply(errorValue);
+        }
     }
 
 }

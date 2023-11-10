@@ -7,85 +7,87 @@ import org.springframework.http.HttpStatus;
 
 public class RestAssuredResponseAssert extends AbstractAssert<RestAssuredResponseAssert, Response> {
 
-  private RestAssuredResponseAssert(final Response actual) {
-    super(actual, RestAssuredResponseAssert.class);
-  }
+    private RestAssuredResponseAssert(final Response actual) {
+        super(actual, RestAssuredResponseAssert.class);
+    }
 
-  public static RestAssuredResponseAssert assertThat(final Response actual) {
-    return new RestAssuredResponseAssert(actual);
-  }
+    public static RestAssuredResponseAssert assertThat(final Response actual) {
+        return new RestAssuredResponseAssert(actual);
+    }
 
-  public RestAssuredResponseAssert hasStatusCode(final HttpStatus expectedStatusCode) {
-    isNotNull();
+    public RestAssuredResponseAssert hasStatusCode(final HttpStatus expectedStatusCode) {
+        isNotNull();
 
-    final HttpStatus actualStatusCode = HttpStatus.valueOf(actual.getStatusCode());
-    Assertions.assertThat(actualStatusCode)
-        .overridingErrorMessage("Expected status code to be <%s> but was <%s>.", expectedStatusCode, actualStatusCode)
-        .isEqualTo(expectedStatusCode);
+        final HttpStatus actualStatusCode = HttpStatus.valueOf(actual.getStatusCode());
+        Assertions.assertThat(actualStatusCode)
+                .overridingErrorMessage("Expected status code to be <%s> but was <%s>." , expectedStatusCode, actualStatusCode)
+                .isEqualTo(expectedStatusCode);
 
-    return this;
-  }
+        return this;
+    }
 
-  public RestAssuredResponseAssert hasJsonPathValue(final String jsonPath, final Object expectedValue) {
-    isNotNull();
+    public RestAssuredResponseAssert hasJsonPathValue(final String jsonPath, final String expectedValue) {
+        isNotNull();
 
-    final Object actualValue = actual.body().jsonPath().getString(jsonPath);
-    Assertions.assertThat(actualValue)
-        .overridingErrorMessage("Expected JSON path <%s> to have value <%s> but was <%s>.", jsonPath, expectedValue, actualValue)
-        .isEqualTo(expectedValue);
+        final String actualValue = actual.body().jsonPath().getString(jsonPath);
+        Assertions.assertThat(actualValue)
+                .overridingErrorMessage("Expected JSON path <%s> to have value <%s> but was <%s>." , jsonPath, expectedValue, actualValue)
+                .isEqualTo(expectedValue);
 
-    return this;
-  }
+        return this;
+    }
 
-  public RestAssuredResponseAssert hasJsonPathIntegerValue(final String jsonPath, final Integer expectedValue) {
-    isNotNull();
+    public RestAssuredResponseAssert hasJsonPathIntegerValue(final String jsonPath, final Integer expectedValue) {
+        isNotNull();
 
-    final Object actualValue = Integer.parseInt(actual.body().jsonPath().getString(jsonPath));
-    Assertions.assertThat(actualValue)
-        .overridingErrorMessage("Expected JSON path <%s> to have value <%s> but was <%s>.", jsonPath, expectedValue, actualValue)
-        .isEqualTo(expectedValue);
+        final Object actualValue = Integer.parseInt(actual.body().jsonPath().getString(jsonPath));
+        Assertions.assertThat(actualValue)
+                .overridingErrorMessage("Expected JSON path <%s> to have value <%s> but was <%s>." , jsonPath, expectedValue, actualValue)
+                .isEqualTo(expectedValue);
 
-    return this;
-  }
+        return this;
+    }
 
-  public RestAssuredResponseAssert hasNonEmptyJsonPath(final String jsonPath) {
-    isNotNull();
+    public RestAssuredResponseAssert hasNonEmptyJsonPath(final String jsonPath) {
+        isNotNull();
 
-    final Object actualValue = actual.body().jsonPath().get(jsonPath);
-    Assertions.assertThat(actualValue).overridingErrorMessage("Expected JSON path <%s> to have a non-empty value.", jsonPath).isNotNull()
-        .satisfies(value -> Assertions.assertThat(value.toString()).isNotEmpty());
+        final Object actualValue = actual.body().jsonPath().get(jsonPath);
+        Assertions.assertThat(actualValue).overridingErrorMessage("Expected JSON path <%s> to have a non-empty value." , jsonPath)
+                .isNotNull().satisfies(value -> Assertions.assertThat(value.toString()).isNotEmpty());
 
-    return this;
-  }
+        return this;
+    }
 
-  public RestAssuredResponseAssert jsonPathNotPresent(final String jsonPath) {
-    isNotNull();
+    public RestAssuredResponseAssert jsonPathNotPresent(final String jsonPath) {
+        isNotNull();
 
-    final Object actualValue = actual.jsonPath().get(jsonPath);
-    Assertions.assertThat(actualValue)
-        .overridingErrorMessage("Expected JSON path <%s> to be not present, but found value <%s>.", jsonPath, actualValue).isNull();
+        final Object actualValue = actual.jsonPath().get(jsonPath);
+        Assertions.assertThat(actualValue)
+                .overridingErrorMessage("Expected JSON path <%s> to be not present, but found value <%s>." , jsonPath, actualValue)
+                .isNull();
 
-    return this;
-  }
+        return this;
+    }
 
-  public RestAssuredResponseAssert hasHeaderWithValue(final String headerName, final String expectedValue) {
-    isNotNull();
+    public RestAssuredResponseAssert hasHeaderWithValue(final String headerName, final String expectedValue) {
+        isNotNull();
 
-    final String actualValue = actual.getHeader(headerName);
-    Assertions.assertThat(actualValue)
-        .overridingErrorMessage("Expected header <%s> to have value <%s> but was <%s>.", headerName, expectedValue, actualValue)
-        .isEqualTo(expectedValue);
+        final String actualValue = actual.getHeader(headerName);
+        Assertions.assertThat(actualValue)
+                .overridingErrorMessage("Expected header <%s> to have value <%s> but was <%s>." , headerName, expectedValue, actualValue)
+                .isEqualTo(expectedValue);
 
-    return this;
-  }
+        return this;
+    }
 
-  public RestAssuredResponseAssert hasSameBodyAs(final Response response) {
-    isNotNull();
+    public RestAssuredResponseAssert hasSameBodyAs(final Response response) {
+        isNotNull();
 
-    Assertions.assertThat(actual.getBody().prettyPrint())
-        .overridingErrorMessage("Expected response body to be the same as <%s> but was <%s>.", actual.getBody().prettyPrint(),
-            response.getBody().prettyPrint()).isEqualTo(response.getBody().prettyPrint());
+        Assertions.assertThat(actual.getBody().asString()).overridingErrorMessage(
+                        () -> String.format("Expected response body to be the same as <%s> but was <%s>. Response: %s" ,
+                                actual.getBody().asString(), response.getBody().asString(), response.asString()))
+                .isEqualToIgnoringWhitespace(response.getBody().asString());
 
-    return this;
-  }
+        return this;
+    }
 }
