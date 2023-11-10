@@ -6,28 +6,51 @@ import com.github.mariocalin.blablakar.core.vehicle.domain.LicensePlate;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleModel;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleRegistrationDate;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleSeats;
-import jakarta.validation.constraints.NotNull;
+import org.springframework.lang.NonNull;
+import org.springframework.lang.Nullable;
+
+import java.util.Optional;
 
 import static java.util.Objects.requireNonNull;
 
 public class CreateVehicleCommand extends Command {
 
-    public final UserId ownerId;
+    private final UserId ownerId;
 
-    public final VehicleModel model;
+    private final VehicleModel model;
 
-    public final VehicleSeats seats;
+    private final VehicleSeats seats;
 
-    public final VehicleRegistrationDate registrationDate;
+    private final VehicleRegistrationDate registrationDate;
 
-    public final LicensePlate licensePlate;
+    private final LicensePlate licensePlate;
 
-    public CreateVehicleCommand(@NotNull final UserId ownerId, @NotNull final VehicleModel model, @NotNull final VehicleSeats seats,
-                                @NotNull final VehicleRegistrationDate registrationDate, @NotNull final LicensePlate licensePlate) {
+    public CreateVehicleCommand(@NonNull final UserId ownerId, @NonNull final VehicleModel model, @NonNull final VehicleSeats seats,
+                                @NonNull final LicensePlate licensePlate, @Nullable final VehicleRegistrationDate registrationDate) {
         this.ownerId = requireNonNull(ownerId, "ownerId must not be null");
         this.model = requireNonNull(model, "model must not be null");
         this.seats = requireNonNull(seats, "seats must not be null");
-        this.registrationDate = requireNonNull(registrationDate, "registrationDate must not be null");
         this.licensePlate = requireNonNull(licensePlate, "licensePlate must not be null");
+        this.registrationDate = registrationDate;
+    }
+
+    public UserId ownerId() {
+        return ownerId;
+    }
+
+    public VehicleModel model() {
+        return model;
+    }
+
+    public VehicleSeats seats() {
+        return seats;
+    }
+
+    public LicensePlate licensePlate() {
+        return licensePlate;
+    }
+
+    public Optional<VehicleRegistrationDate> registrationDate() {
+        return Optional.ofNullable(registrationDate);
     }
 }

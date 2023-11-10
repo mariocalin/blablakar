@@ -14,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
+import java.util.Optional;
 
 @RestController
 public class VehicleController extends RestBaseController implements VehicleEndpoint {
@@ -29,8 +30,8 @@ public class VehicleController extends RestBaseController implements VehicleEndp
     public ResponseEntity<VehicleResource> createVehicle(final CreateVehicleRequest request) {
         final var createVehicleCommand =
                 new CreateVehicleCommand(UserId.from(currentUser().getUserId()), VehicleModel.from(request.model()),
-                        VehicleSeats.from(request.seats()), VehicleRegistrationDate.from(request.registrationDate()),
-                        LicensePlate.from(request.licensePlate()));
+                        VehicleSeats.from(request.seats()), LicensePlate.from(request.licensePlate()),
+                        Optional.ofNullable(request.registrationDate()).map(VehicleRegistrationDate::from).orElse(null));
 
         final CommandResult<Vehicle, CreateVehicleCommandHandlerError> result = this.commandBus.handle(createVehicleCommand);
 

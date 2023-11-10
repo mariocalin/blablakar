@@ -1,17 +1,7 @@
 package com.github.mariocalin.blablakar.core.vehicle.application;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.reset;
-import static org.mockito.Mockito.times;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
-
-import java.util.Optional;
-
 import com.github.mariocalin.blablakar.core.arch.QueryBus;
+import com.github.mariocalin.blablakar.core.shared.DateProvider;
 import com.github.mariocalin.blablakar.core.user.UserMother;
 import com.github.mariocalin.blablakar.core.user.application.query.FindUserByIdQuery;
 import com.github.mariocalin.blablakar.core.user.domain.User;
@@ -22,105 +12,116 @@ import com.github.mariocalin.blablakar.core.vehicle.application.command.CreateVe
 import com.github.mariocalin.blablakar.core.vehicle.domain.Vehicle;
 import com.github.mariocalin.blablakar.utils.CommandResultAssert;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
+
+import java.time.LocalDate;
+import java.util.Optional;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CreateVehicleCommandHandlerTest {
 
-  private static final User SOME_USER = UserMother.createUser();
+    private static final User SOME_USER = UserMother.createUser();
+    private static final LocalDate TODAY = LocalDate.now();
 
-  private final VehicleRepository vehicleRepository;
+    private final VehicleRepository vehicleRepository;
 
-  private final QueryBus queryBus;
+    private final QueryBus queryBus;
 
-  private final CreateVehicleCommandHandler sut;
+    private final CreateVehicleCommandHandler sut;
+    private final DateProvider dateProvider;
 
-  CreateVehicleCommandHandlerTest() {
-    this.vehicleRepository = mock(VehicleRepository.class);
-    this.queryBus = mock(QueryBus.class);
+    CreateVehicleCommandHandlerTest() {
+        this.vehicleRepository = mock(VehicleRepository.class);
+        this.dateProvider = mock(DateProvider.class);
+        this.queryBus = mock(QueryBus.class);
 
-    this.sut = new CreateVehicleCommandHandler(this.vehicleRepository, this.queryBus);
-  }
+        this.sut = new CreateVehicleCommandHandler(this.vehicleRepository, this.dateProvider, this.queryBus);
+    }
 
-  @AfterEach
-  void mockReset() {
-    reset(this.vehicleRepository, this.queryBus);
-  }
+    @AfterEach
+    void mockReset() {
+        reset(this.vehicleRepository, this.queryBus);
+    }
 
-  @Test
-  void should_create_vehicle() {
-    // Arrange
-    final var vehicle = VehicleMother.createVehicle();
-    final CreateVehicleCommand command = this.createCommandFor(vehicle);
-    when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
-    when(vehicleRepository.findByLicensePlate(command.licensePlate)).thenReturn(Optional.empty());
+    @BeforeEach
+    void setMock() {
+        when(this.dateProvider.now()).thenReturn(TODAY);
+    }
 
-    // Act
-    final var result = sut.handle(command);
+    @Test
+    void should_create_vehicle() {
+        // Arrange
+        final var vehicle = VehicleMother.createVehicle();
+        final CreateVehicleCommand command = this.createCommandFor(vehicle);
+        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
+        when(vehicleRepository.findByLicensePlate(command.licensePlate())).thenReturn(Optional.empty());
 
-    // Assert
-    CommandResultAssert.assertThat(result).isSuccess();
+        // Act
+        final var result = sut.handle(command);
 
-    final var savedVehicle = result.getSuccessValue();
+        // Assert
+        CommandResultAssert.assertThat(result).isSuccess();
 
-    assertThat(savedVehicle.getOwnerId()).isEqualTo(command.ownerId);
-    assertThat(savedVehicle.getModel()).isEqualTo(command.model);
-    assertThat(savedVehicle.getLicensePlate()).isEqualTo(command.licensePlate);
-    assertThat(savedVehicle.getSeats()).isEqualTo(command.seats);
-    assertThat(savedVehicle.getRegistrationDate()).isEqualTo(command.registrationDate);
+        final var savedVehicle = result.getSuccessValue();
 
-    // Verify
-    verify(this.vehicleRepository).save(savedVehicle);
-    verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId));
-    verify(this.vehicleRepository).findByLicensePlate(command.licensePlate);
-  }
+        assertThat(savedVehicle.getOwnerId()).isEqualTo(command.ownerId());
+        assertThat(savedVehicle.getModel()).isEqualTo(command.model());
+        assertThat(savedVehicle.getLicensePlate()).isEqualTo(command.licensePlate());
+        assertThat(savedVehicle.getSeats()).isEqualTo(command.seats());
+        assertThat(savedVehicle.getRegistrationDate()).isEqualTo(command.registrationDate().orElseThrow(IllegalStateException::new));
 
-  @Test
-  void should_not_create_vehicle_when_owner_is_not_found() {
-    // Arrange
-    final var vehicle = VehicleMother.createVehicle();
-    final CreateVehicleCommand command = this.createCommandFor(vehicle);
-    when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.empty());
+        // Verify
+        verify(this.vehicleRepository).save(savedVehicle);
+        verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId()));
+        verify(this.vehicleRepository).findByLicensePlate(command.licensePlate());
+    }
 
-    // Act
-    final var result = sut.handle(command);
+    @Test
+    void should_not_create_vehicle_when_owner_is_not_found() {
+        // Arrange
+        final var vehicle = VehicleMother.createVehicle();
+        final CreateVehicleCommand command = this.createCommandFor(vehicle);
+        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.empty());
 
-    // Assert
-    CommandResultAssert.assertThat(result).isError(CreateVehicleCommandHandlerError.OWNER_DOES_NOT_EXISTS);
+        // Act
+        final var result = sut.handle(command);
 
-    // Verify
-    verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId));
-    verifyNoInteractions(this.vehicleRepository);
-  }
+        // Assert
+        CommandResultAssert.assertThat(result).isError(CreateVehicleCommandHandlerError.OWNER_DOES_NOT_EXISTS);
 
-  @Test
-  void should_not_allow_to_create_a_vehicle_with_duplicated_plate() {
-    // Arrange
-    final var vehicle = VehicleMother.createVehicle();
-    final CreateVehicleCommand command = this.createCommandFor(vehicle);
-    when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
-    when(vehicleRepository.findByLicensePlate(command.licensePlate))
-        .thenReturn(Optional.of(vehicle.withLicensePlate(command.licensePlate)));
+        // Verify
+        verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId()));
+        verifyNoInteractions(this.vehicleRepository);
+    }
 
-    // Act
-    final var result = sut.handle(command);
+    @Test
+    void should_not_allow_to_create_a_vehicle_with_duplicated_plate() {
+        // Arrange
+        final var vehicle = VehicleMother.createVehicle();
+        final CreateVehicleCommand command = this.createCommandFor(vehicle);
+        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
+        when(vehicleRepository.findByLicensePlate(command.licensePlate())).thenReturn(
+                Optional.of(vehicle.withLicensePlate(command.licensePlate())));
 
-    // Assert
-    CommandResultAssert.assertThat(result).isError(CreateVehicleCommandHandlerError.LICENSE_PLATE_ALREADY_EXISTS);
+        // Act
+        final var result = sut.handle(command);
 
-    // Verify
-    verify(this.vehicleRepository, times(0)).save(any());
-    verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId));
-    verify(this.vehicleRepository).findByLicensePlate(command.licensePlate);
-  }
+        // Assert
+        CommandResultAssert.assertThat(result).isError(CreateVehicleCommandHandlerError.LICENSE_PLATE_ALREADY_EXISTS);
 
-  private CreateVehicleCommand createCommandFor(final Vehicle vehicle) {
-    return new CreateVehicleCommand(
-        vehicle.getOwnerId(),
-        vehicle.getModel(),
-        vehicle.getSeats(),
-        vehicle.getRegistrationDate(),
-        vehicle.getLicensePlate());
-  }
+        // Verify
+        verify(this.vehicleRepository, times(0)).save(any());
+        verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId()));
+        verify(this.vehicleRepository).findByLicensePlate(command.licensePlate());
+    }
+
+    private CreateVehicleCommand createCommandFor(final Vehicle vehicle) {
+        return new CreateVehicleCommand(vehicle.getOwnerId(), vehicle.getModel(), vehicle.getSeats(), vehicle.getLicensePlate(),
+                vehicle.getRegistrationDate());
+    }
 }

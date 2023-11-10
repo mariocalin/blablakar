@@ -24,7 +24,7 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
     @Order(1)
     void user_create_vehicle() {
         // Given:
-        // Brand, License Plate and Model and Seats for a vehicle
+        // Brand, Registration date, License Plate, Model and Seats for a vehicle
         final Map<String, Object> requestParameters = new HashMap<>();
 
         final var registrationDate = LocalDate.now();
@@ -38,7 +38,6 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         // A POST request with the parameters is sent to /v1/vehicle/
         final var response = getCurrentUserRequestAuthorization().contentType(ContentType.JSON).body(requestParameters).when()
                 .contentType(ContentType.JSON).post("/v1/vehicle/");
-
 
         // Then
         // The code must be 201 - created
@@ -64,7 +63,7 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
     @Order(2)
     void create_vehicle_with_existing_license() {
         // Given:
-        // Brand, a duplicated license Plate and Model and Seats for a vehicle
+        // Brand, Registration date, a duplicated license Plate and Model and Seats for a vehicle
         final Map<String, Object> requestParameters = new HashMap<>();
 
         final var registrationDate = LocalDate.now();
@@ -79,10 +78,9 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         final var response = getCurrentUserRequestAuthorization().contentType(ContentType.JSON).body(requestParameters).when()
                 .contentType(ContentType.JSON).post("/v1/vehicle/");
 
-
         // Then
         // The code must be 400 - bad request
-        // And the response
+        // And the response must include the reason
         assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type", "WRONG_PARAMETERS")
                 .hasJsonPathValue("reason", "License plate already exists");
     }
@@ -92,13 +90,32 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
     @Order(3)
     void cannot_create_vehicle_without_required_params() {
         // Given:
+        // No parameters
+        final Map<String, Object> requestParameters = new HashMap<>();
+
+        // When
+        // A POST request with the parameters is sent to /v1/vehicle/
+        final var response = getCurrentUserRequestAuthorization().contentType(ContentType.JSON).body(requestParameters).when()
+                .contentType(ContentType.JSON).post("/v1/vehicle/");
+
+        // Then
+        // The code must be 400 - bad request
+        // And the response must include details of the error in each parameter
+        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type", "WRONG_PARAMETERS")
+                .hasNonEmptyJsonPath("error.model").hasNonEmptyJsonPath("error.seats").hasNonEmptyJsonPath("error.licensePlate");
+    }
+
+    @Test
+    @DisplayName("A user can create a vehicle without the optional params")
+    @Order(4)
+    void create_vehicle_without_optional_params() {
+        // Given:
         // Brand, License Plate and Model and Seats for a vehicle
         final Map<String, Object> requestParameters = new HashMap<>();
 
-        final var registrationDate = LocalDate.now();
-
-        requestParameters.put("registrationDate", registrationDate);
-        requestParameters.put("licensePlate", this.licensePlate);
+        requestParameters.put("model", "Dacia Sandero");
+        requestParameters.put("seats", 4);
+        requestParameters.put("licensePlate", "ES1234CCD");
 
         // When
         // A POST request with the parameters is sent to /v1/vehicle/
@@ -107,9 +124,14 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
 
 
         // Then
-        // The code must be 400 - bad request
-        // And the response
-        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type", "WRONG_PARAMETERS")
-                .hasNonEmptyJsonPath("error.model").hasNonEmptyJsonPath("error.seats");
+        // The code must be 201 - created
+        // And the response must contain the id of the vehicle
+        // And the ownerId
+        // And the brand
+        // And the model
+        // And the seats
+        assertThat(response).hasStatusCode(HttpStatus.CREATED).hasNonEmptyJsonPath("id")
+                .hasJsonPathValue("ownerId", getCurrentUserId().value().getPlainValue()).hasJsonPathValue("model", "Dacia Sandero")
+                .hasJsonPathIntegerValue("seats", 4).hasJsonPathValue("licensePlate", "ES1234CCD").hasNonEmptyJsonPath("registrationDate");
     }
 }
