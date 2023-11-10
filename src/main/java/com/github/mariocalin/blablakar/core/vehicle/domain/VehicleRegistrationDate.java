@@ -1,19 +1,18 @@
 package com.github.mariocalin.blablakar.core.vehicle.domain;
 
-import com.github.mariocalin.blablakar.core.arch.ValueObject;
 import org.springframework.lang.NonNull;
 
 import java.time.LocalDate;
 import java.util.Objects;
 
-public class VehicleRegistrationDate extends ValueObject<LocalDate> {
+public record VehicleRegistrationDate(@NonNull LocalDate value) {
 
-    private VehicleRegistrationDate(final LocalDate value) {
-        super(value);
+    public VehicleRegistrationDate {
+        Objects.requireNonNull(value, "VehicleRegistrationDate value cannot be null");
+
     }
 
     public static VehicleRegistrationDate from(@NonNull final LocalDate value) {
-        Objects.requireNonNull(value, "VehicleRegistrationDate value cannot be null");
         return new VehicleRegistrationDate(value);
     }
 }

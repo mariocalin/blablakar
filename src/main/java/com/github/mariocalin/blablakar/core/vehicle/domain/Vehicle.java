@@ -1,6 +1,5 @@
 package com.github.mariocalin.blablakar.core.vehicle.domain;
 
-import com.github.mariocalin.blablakar.core.shared.Identifier;
 import com.github.mariocalin.blablakar.core.user.domain.UserId;
 import org.apache.commons.lang3.builder.ToStringBuilder;
 import org.springframework.lang.NonNull;
@@ -34,7 +33,7 @@ public class Vehicle {
         this.licensePlate = Objects.requireNonNull(licensePlate, "licensePlate must not be null");
     }
 
-    public Identifier getId() {
+    public VehicleId getId() {
         return id;
     }
 
@@ -63,7 +62,9 @@ public class Vehicle {
         if (this == o) return true;
         if (o == null || getClass() != o.getClass()) return false;
         final Vehicle vehicle = (Vehicle) o;
-        return Objects.equals(id, vehicle.id) && Objects.equals(ownerId, vehicle.ownerId) && Objects.equals(model, vehicle.model) && Objects.equals(seats, vehicle.seats) && Objects.equals(registrationDate, vehicle.registrationDate) && Objects.equals(licensePlate, vehicle.licensePlate);
+        return Objects.equals(id, vehicle.id) && Objects.equals(ownerId, vehicle.ownerId) && Objects.equals(model, vehicle.model) &&
+                Objects.equals(seats, vehicle.seats) && Objects.equals(registrationDate, vehicle.registrationDate) &&
+                Objects.equals(licensePlate, vehicle.licensePlate);
     }
 
     @Override
@@ -74,12 +75,12 @@ public class Vehicle {
     @Override
     public String toString() {
         return new ToStringBuilder(this, JSON_STYLE)
-                .append("id", id)
-                .append("ownerId", ownerId)
-                .append("model", model)
-                .append("licensePlate", licensePlate)
-                .append("seats", seats)
-                .append("registrationDate", registrationDate)
+                .append("id" , id)
+                .append("ownerId" , ownerId)
+                .append("model" , model)
+                .append("licensePlate" , licensePlate)
+                .append("seats" , seats)
+                .append("registrationDate" , registrationDate)
                 .toString();
     }
 

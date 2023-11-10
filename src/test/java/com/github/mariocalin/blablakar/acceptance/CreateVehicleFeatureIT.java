@@ -6,6 +6,8 @@ import org.junit.jupiter.api.MethodOrderer.OrderAnnotation;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestMethodOrder;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 
 import java.time.LocalDate;
@@ -16,6 +18,8 @@ import static com.github.mariocalin.blablakar.utils.RestAssuredResponseAssert.as
 
 @TestMethodOrder(OrderAnnotation.class)
 class CreateVehicleFeatureIT extends AcceptanceTest {
+
+    private final static Logger logger = LoggerFactory.getLogger(CreateVehicleFeatureIT.class);
 
     private final String licensePlate = "ES1234ART";
 
@@ -48,7 +52,7 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         // And the model
         // And the seats
         assertThat(response).hasStatusCode(HttpStatus.CREATED).hasNonEmptyJsonPath("id")
-                .hasJsonPathValue("ownerId" , getCurrentUserId().getPlainValue()).hasJsonPathValue("model" , "Dacia Sandero")
+                .hasJsonPathValue("ownerId" , getCurrentUserId().value().getPlainValue()).hasJsonPathValue("model" , "Dacia Sandero")
                 .hasJsonPathIntegerValue("seats" , 4).hasJsonPathValue("licensePlate" , "ES1234ART")
                 .hasJsonPathValue("registrationDate" , registrationDate.toString());
 
@@ -64,7 +68,7 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
     @Order(2)
     void create_vehicle_with_existing_license() {
         // Given:
-        // Brand, License Plate and Model and Seats for a vehicle
+        // Brand, a duplicated license Plate and Model and Seats for a vehicle
         final Map<String, Object> requestParameters = new HashMap<>();
 
         final var registrationDate = LocalDate.now();
@@ -85,5 +89,31 @@ class CreateVehicleFeatureIT extends AcceptanceTest {
         // And the response
         assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type" , "WRONG_PARAMETERS")
                 .hasJsonPathValue("reason" , "License plate already exists");
+    }
+
+    @Test
+    @DisplayName("A user can not create a vehicle without the required params")
+    @Order(3)
+    void cannot_create_vehicle_without_required_params() {
+        // Given:
+        // Brand, License Plate and Model and Seats for a vehicle
+        final Map<String, Object> requestParameters = new HashMap<>();
+
+        final var registrationDate = LocalDate.now();
+
+        requestParameters.put("registrationDate" , registrationDate);
+        requestParameters.put("licensePlate" , this.licensePlate);
+
+        // When
+        // A POST request with the parameters is sent to /v1/vehicle/
+        final var response = getCurrentUserRequestAuthorization().contentType(ContentType.JSON).body(requestParameters).when()
+                .contentType(ContentType.JSON).post("/v1/vehicle/");
+
+
+        // Then
+        // The code must be 400 - bad request
+        // And the response
+        assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type" , "WRONG_PARAMETERS")
+                .hasNonEmptyJsonPath("error.model").hasNonEmptyJsonPath("error.seats");
     }
 }

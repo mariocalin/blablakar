@@ -1,18 +1,19 @@
 package com.github.mariocalin.blablakar.core.vehicle.domain;
 
-import java.util.UUID;
-
-import com.github.mariocalin.blablakar.core.shared.IdProvider;
 import com.github.mariocalin.blablakar.core.shared.Identifier;
+import com.github.mariocalin.blablakar.core.shared.IdentifierProvider;
 import org.springframework.lang.NonNull;
 
-public class VehicleId extends Identifier {
+import java.util.Objects;
 
-  public VehicleId(final UUID value) {
-    super(value);
-  }
+public record VehicleId(@NonNull Identifier value) {
 
-  public static VehicleId from(@NonNull final String vehicleId) {
-    return new VehicleId(IdProvider.from(vehicleId));
-  }
+    public VehicleId {
+        Objects.requireNonNull(value, "value must not be null");
+    }
+
+
+    public static VehicleId from(@NonNull final String vehicleId) {
+        return new VehicleId(IdentifierProvider.from(vehicleId));
+    }
 }

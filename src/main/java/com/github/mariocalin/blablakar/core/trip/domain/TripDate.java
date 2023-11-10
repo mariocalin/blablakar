@@ -1,12 +1,12 @@
 package com.github.mariocalin.blablakar.core.trip.domain;
 
-import com.github.mariocalin.blablakar.core.arch.ValueObject;
+import org.springframework.lang.NonNull;
 
 import java.time.LocalDateTime;
+import java.util.Objects;
 
-public class TripDate extends ValueObject<LocalDateTime> {
-
-    protected TripDate(LocalDateTime value) {
-        super(value);
+public record TripDate(@NonNull LocalDateTime value) {
+    public TripDate {
+        Objects.requireNonNull(value);
     }
 }

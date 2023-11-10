@@ -1,14 +1,14 @@
 package com.github.mariocalin.blablakar.core.shared;
 
-import com.github.mariocalin.blablakar.core.arch.ValueObject;
 import org.springframework.lang.NonNull;
 
+import java.util.Objects;
 import java.util.UUID;
 
-public abstract class Identifier extends ValueObject<UUID> {
+public record Identifier(@NonNull UUID value) {
 
-    public Identifier(@NonNull final UUID value) {
-        super(value);
+    public Identifier {
+        Objects.requireNonNull(value);
     }
 
     public String getPlainValue() {

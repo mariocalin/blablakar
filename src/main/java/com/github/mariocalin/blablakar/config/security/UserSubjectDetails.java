@@ -1,7 +1,5 @@
 package com.github.mariocalin.blablakar.config.security;
 
-import java.util.Collections;
-
 import com.github.mariocalin.blablakar.core.user.application.UserRepository;
 import com.github.mariocalin.blablakar.core.user.domain.User;
 import com.github.mariocalin.blablakar.core.user.domain.UserId;
@@ -13,29 +11,31 @@ import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 
+import java.util.Collections;
+
 @Service
 public class UserSubjectDetails implements UserDetailsService {
 
-  private final UserRepository userRepository;
+    private final UserRepository userRepository;
 
-  @Autowired
-  public UserSubjectDetails(final UserRepository userRepository) {
-    this.userRepository = userRepository;
-  }
+    @Autowired
+    public UserSubjectDetails(final UserRepository userRepository) {
+        this.userRepository = userRepository;
+    }
 
-  @Override
-  public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
-    return this.userRepository.findByUsername(Username.from(username)).map(this::fromUser)
-        .orElseThrow(() -> new UsernameNotFoundException("User with username not found: " + username));
-  }
+    @Override
+    public UserDetails loadUserByUsername(final String username) throws UsernameNotFoundException {
+        return this.userRepository.findByUsername(Username.from(username)).map(this::fromUser)
+                .orElseThrow(() -> new UsernameNotFoundException("User with username not found: " + username));
+    }
 
-  public SpringUserSubject loadUserById(final String userId) {
-    return this.userRepository.findById(UserId.from(userId)).map(this::fromUser)
-        .orElseThrow(() -> new UsernameNotFoundException("User with id not found: " + userId));
-  }
+    public SpringUserSubject loadUserById(final String userId) {
+        return this.userRepository.findById(UserId.from(userId)).map(this::fromUser)
+                .orElseThrow(() -> new UsernameNotFoundException("User with id not found: " + userId));
+    }
 
-  private SpringUserSubject fromUser(final User user) {
-    return new SpringUserSubject(user.getUserId().value.toString(), user.getUserName().value,
-        user.getPassword().value, Collections.emptyList());
-  }
+    private SpringUserSubject fromUser(final User user) {
+        return new SpringUserSubject(user.getUserId().value().toString(), user.getUserName().value(), user.getPassword().value(),
+                Collections.emptyList());
+    }
 }

@@ -1,6 +1,5 @@
 package com.github.mariocalin.blablakar.core.user.domain;
 
-import com.github.mariocalin.blablakar.core.shared.Identifier;
 import org.apache.commons.lang3.builder.EqualsBuilder;
 import org.apache.commons.lang3.builder.HashCodeBuilder;
 import org.apache.commons.lang3.builder.ToStringBuilder;
@@ -20,14 +19,15 @@ public class User {
 
     private final Password password;
 
-    public User(@NonNull final UserId userId, @NonNull final Email email, @NonNull final Username userName, @NonNull final Password password) {
+    public User(@NonNull final UserId userId, @NonNull final Email email, @NonNull final Username userName,
+                @NonNull final Password password) {
         this.userId = Objects.requireNonNull(userId, "userId must not be null");
         this.email = Objects.requireNonNull(email, "email must not be null");
         this.userName = Objects.requireNonNull(userName, "userName must not be null");
         this.password = Objects.requireNonNull(password, "password must not be null");
     }
 
-    public Identifier getUserId() {
+    public UserId getUserId() {
         return userId;
     }
 
@@ -51,8 +51,7 @@ public class User {
 
         final User user = (User) o;
 
-        return new EqualsBuilder().append(userId, user.userId).append(email, user.email).append(userName, user.userName)
-                .isEquals();
+        return new EqualsBuilder().append(userId, user.userId).append(email, user.email).append(userName, user.userName).isEquals();
     }
 
     @Override
@@ -62,12 +61,8 @@ public class User {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this, JSON_STYLE)
-                .append("userId", userId)
-                .append("email", email)
-                .append("userName", userName)
-                .append("password", password)
-                .toString();
+        return new ToStringBuilder(this, JSON_STYLE).append("userId" , userId).append("email" , email).append("userName" , userName)
+                .append("password" , password).toString();
     }
 }
 

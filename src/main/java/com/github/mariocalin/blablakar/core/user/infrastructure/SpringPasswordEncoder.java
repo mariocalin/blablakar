@@ -7,14 +7,14 @@ import org.springframework.stereotype.Component;
 @Component
 public class SpringPasswordEncoder implements PasswordEncoder {
 
-  private final org.springframework.security.crypto.password.PasswordEncoder springImplementation;
+    private final org.springframework.security.crypto.password.PasswordEncoder springImplementation;
 
-  public SpringPasswordEncoder(final org.springframework.security.crypto.password.PasswordEncoder springImplementation) {
-    this.springImplementation = springImplementation;
-  }
+    public SpringPasswordEncoder(final org.springframework.security.crypto.password.PasswordEncoder springImplementation) {
+        this.springImplementation = springImplementation;
+    }
 
-  @Override
-  public String encode(final Password rawPassword) {
-    return this.springImplementation.encode(rawPassword.value);
-  }
+    @Override
+    public String encode(final Password rawPassword) {
+        return this.springImplementation.encode(rawPassword.value());
+    }
 }
