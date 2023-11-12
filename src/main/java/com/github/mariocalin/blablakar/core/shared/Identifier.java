@@ -11,6 +11,15 @@ public record Identifier(@NonNull UUID value) {
         Objects.requireNonNull(value);
     }
 
+    public static Identifier provide() {
+        return new Identifier(UUID.randomUUID());
+    }
+
+    public static Identifier from(@NonNull final String value) {
+        Objects.requireNonNull(value);
+        return new Identifier(UUID.fromString(value));
+    }
+
     public String getPlainValue() {
         return this.value.toString();
     }

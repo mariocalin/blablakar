@@ -2,7 +2,7 @@ package com.github.mariocalin.blablakar.core.user.application.command;
 
 import com.github.mariocalin.blablakar.core.arch.CommandHandler;
 import com.github.mariocalin.blablakar.core.arch.CommandResult;
-import com.github.mariocalin.blablakar.core.shared.IdentifierProvider;
+import com.github.mariocalin.blablakar.core.shared.Identifier;
 import com.github.mariocalin.blablakar.core.user.application.PasswordEncoder;
 import com.github.mariocalin.blablakar.core.user.application.UserRepository;
 import com.github.mariocalin.blablakar.core.user.domain.Password;
@@ -29,7 +29,7 @@ public class RegisterUserCommandHandler implements CommandHandler<RegisterUserCo
         final var plainPassword = command.getPassword();
         final var encryptedPassword = Password.from(passwordEncoder.encode(plainPassword));
 
-        final var user = new User(new UserId(IdentifierProvider.provide()), command.getEmail(), command.getUserName(), encryptedPassword);
+        final var user = new User(new UserId(Identifier.provide()), command.getEmail(), command.getUserName(), encryptedPassword);
 
         try {
             this.userRepository.create(user);

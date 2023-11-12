@@ -4,7 +4,7 @@ import com.github.mariocalin.blablakar.core.arch.CommandHandler;
 import com.github.mariocalin.blablakar.core.arch.CommandResult;
 import com.github.mariocalin.blablakar.core.arch.QueryBus;
 import com.github.mariocalin.blablakar.core.shared.DateProvider;
-import com.github.mariocalin.blablakar.core.shared.IdentifierProvider;
+import com.github.mariocalin.blablakar.core.shared.Identifier;
 import com.github.mariocalin.blablakar.core.user.application.query.FindUserByIdQuery;
 import com.github.mariocalin.blablakar.core.vehicle.application.VehicleRepository;
 import com.github.mariocalin.blablakar.core.vehicle.domain.Vehicle;
@@ -43,7 +43,7 @@ public class CreateVehicleCommandHandler implements CommandHandler<CreateVehicle
         }
 
         // Create a new vehicle instance
-        final var identity = new VehicleId(IdentifierProvider.provide());
+        final var identity = new VehicleId(Identifier.provide());
         final Vehicle vehicle = new Vehicle(identity, command.ownerId(), command.model(), command.seats(),
                 command.registrationDate().orElseGet(() -> VehicleRegistrationDate.from(dateProvider.now())), command.licensePlate());
 
