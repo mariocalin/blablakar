@@ -1,5 +1,5 @@
 package com.github.mariocalin.blablakar.core.arch;
 
-public abstract class Query<T> {
+public interface Query<T> {
 
 }

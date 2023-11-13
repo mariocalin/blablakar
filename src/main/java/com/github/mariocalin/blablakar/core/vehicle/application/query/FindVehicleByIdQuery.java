@@ -1,20 +1,16 @@
 package com.github.mariocalin.blablakar.core.vehicle.application.query;
 
-import java.util.Optional;
-
 import com.github.mariocalin.blablakar.core.arch.Query;
 import com.github.mariocalin.blablakar.core.vehicle.domain.Vehicle;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleId;
 
-public class FindVehicleByIdQuery extends Query<Optional<Vehicle>> {
+import java.util.Objects;
+import java.util.Optional;
 
-  private final VehicleId vehicleId;
+public record FindVehicleByIdQuery(VehicleId vehicleId) implements Query<Optional<Vehicle>> {
 
-  public FindVehicleByIdQuery(final VehicleId vehicleId) {
-    this.vehicleId = vehicleId;
-  }
+    public FindVehicleByIdQuery {
+        Objects.requireNonNull(vehicleId);
+    }
 
-  public VehicleId getVehicleId() {
-    return vehicleId;
-  }
 }

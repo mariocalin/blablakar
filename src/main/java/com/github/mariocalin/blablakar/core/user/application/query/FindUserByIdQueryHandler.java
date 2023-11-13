@@ -20,6 +20,6 @@ public class FindUserByIdQueryHandler implements QueryHandler<Optional<User>, Fi
 
     @Override
     public Optional<User> handle(final FindUserByIdQuery query) {
-        return this.userRepository.findById(query.getUserId());
+        return this.userRepository.findById(query.userId());
     }
 }

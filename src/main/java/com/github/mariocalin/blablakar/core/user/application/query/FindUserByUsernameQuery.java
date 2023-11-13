@@ -3,18 +3,14 @@ package com.github.mariocalin.blablakar.core.user.application.query;
 import com.github.mariocalin.blablakar.core.arch.Query;
 import com.github.mariocalin.blablakar.core.user.domain.User;
 import com.github.mariocalin.blablakar.core.user.domain.Username;
+import org.springframework.lang.NonNull;
 
+import java.util.Objects;
 import java.util.Optional;
 
-public class FindUserByUsernameQuery extends Query<Optional<User>> {
-
-    private final Username username;
-
-    public FindUserByUsernameQuery(final Username username) {
-        this.username = username;
-    }
-
-    public Username getUsername() {
-        return username;
+public record FindUserByUsernameQuery(@NonNull Username username) implements Query<Optional<User>> {
+    
+    public FindUserByUsernameQuery {
+        Objects.requireNonNull(username);
     }
 }
