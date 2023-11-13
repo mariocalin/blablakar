@@ -9,7 +9,7 @@ import com.github.mariocalin.blablakar.core.vehicle.VehicleMother;
 import com.github.mariocalin.blablakar.core.vehicle.application.command.CreateVehicleCommand;
 import com.github.mariocalin.blablakar.core.vehicle.application.command.CreateVehicleCommandHandler;
 import com.github.mariocalin.blablakar.core.vehicle.application.command.CreateVehicleCommandHandlerError;
-import com.github.mariocalin.blablakar.core.vehicle.domain.Vehicle;
+import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleRegistrationDate;
 import com.github.mariocalin.blablakar.utils.CommandResultAssert;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,14 +24,10 @@ import static org.mockito.Mockito.*;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 class CreateVehicleCommandHandlerTest {
-
     private static final User SOME_USER = UserMother.createUser();
     private static final LocalDate TODAY = LocalDate.now();
-
     private final VehicleRepository vehicleRepository;
-
     private final QueryBus queryBus;
-
     private final CreateVehicleCommandHandler sut;
     private final DateProvider dateProvider;
 
@@ -56,9 +52,8 @@ class CreateVehicleCommandHandlerTest {
     @Test
     void should_create_vehicle() {
         // Arrange
-        final var vehicle = VehicleMother.createVehicle();
-        final CreateVehicleCommand command = this.createCommandFor(vehicle);
-        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
+        final CreateVehicleCommand command = CreateVehicleCommandMother.create();
+        when(this.queryBus.handle(new FindUserByIdQuery(command.ownerId()))).thenReturn(Optional.of(SOME_USER));
         when(vehicleRepository.findByLicensePlate(command.licensePlate())).thenReturn(Optional.empty());
 
         // Act
@@ -82,11 +77,37 @@ class CreateVehicleCommandHandlerTest {
     }
 
     @Test
+    void should_create_vehicle_without_registration_date() {
+        // Arrange
+        final CreateVehicleCommand command = CreateVehicleCommandMother.createWithoutRegistrationDate();
+        when(this.queryBus.handle(new FindUserByIdQuery(command.ownerId()))).thenReturn(Optional.of(SOME_USER));
+        when(vehicleRepository.findByLicensePlate(command.licensePlate())).thenReturn(Optional.empty());
+
+        // Act
+        final var result = sut.handle(command);
+
+        // Assert
+        CommandResultAssert.assertThat(result).isSuccess();
+
+        final var savedVehicle = result.getSuccessValue();
+
+        assertThat(savedVehicle.getOwnerId()).isEqualTo(command.ownerId());
+        assertThat(savedVehicle.getModel()).isEqualTo(command.model());
+        assertThat(savedVehicle.getLicensePlate()).isEqualTo(command.licensePlate());
+        assertThat(savedVehicle.getSeats()).isEqualTo(command.seats());
+        assertThat(savedVehicle.getRegistrationDate()).isEqualTo(VehicleRegistrationDate.from(TODAY));
+
+        // Verify
+        verify(this.vehicleRepository).save(savedVehicle);
+        verify(this.queryBus).handle(new FindUserByIdQuery(command.ownerId()));
+        verify(this.vehicleRepository).findByLicensePlate(command.licensePlate());
+    }
+
+    @Test
     void should_not_create_vehicle_when_owner_is_not_found() {
         // Arrange
-        final var vehicle = VehicleMother.createVehicle();
-        final CreateVehicleCommand command = this.createCommandFor(vehicle);
-        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.empty());
+        final CreateVehicleCommand command = CreateVehicleCommandMother.create();
+        when(this.queryBus.handle(new FindUserByIdQuery(command.ownerId()))).thenReturn(Optional.empty());
 
         // Act
         final var result = sut.handle(command);
@@ -103,7 +124,10 @@ class CreateVehicleCommandHandlerTest {
     void should_not_allow_to_create_a_vehicle_with_duplicated_plate() {
         // Arrange
         final var vehicle = VehicleMother.createVehicle();
-        final CreateVehicleCommand command = this.createCommandFor(vehicle);
+        final CreateVehicleCommand command =
+                new CreateVehicleCommand(vehicle.getOwnerId(), vehicle.getModel(), vehicle.getSeats(), vehicle.getLicensePlate(),
+                        vehicle.getRegistrationDate());
+
         when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
         when(vehicleRepository.findByLicensePlate(command.licensePlate())).thenReturn(
                 Optional.of(vehicle.withLicensePlate(command.licensePlate())));
@@ -120,8 +144,4 @@ class CreateVehicleCommandHandlerTest {
         verify(this.vehicleRepository).findByLicensePlate(command.licensePlate());
     }
 
-    private CreateVehicleCommand createCommandFor(final Vehicle vehicle) {
-        return new CreateVehicleCommand(vehicle.getOwnerId(), vehicle.getModel(), vehicle.getSeats(), vehicle.getLicensePlate(),
-                vehicle.getRegistrationDate());
-    }
 }

@@ -6,7 +6,9 @@ import com.github.mariocalin.blablakar.core.arch.QueryBus;
 import com.github.mariocalin.blablakar.core.shared.DateProvider;
 import com.github.mariocalin.blablakar.core.shared.Identifier;
 import com.github.mariocalin.blablakar.core.user.application.query.FindUserByIdQuery;
+import com.github.mariocalin.blablakar.core.user.domain.UserId;
 import com.github.mariocalin.blablakar.core.vehicle.application.VehicleRepository;
+import com.github.mariocalin.blablakar.core.vehicle.domain.LicensePlate;
 import com.github.mariocalin.blablakar.core.vehicle.domain.Vehicle;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleId;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleRegistrationDate;
@@ -32,18 +34,17 @@ public class CreateVehicleCommandHandler implements CommandHandler<CreateVehicle
     @Override
     public CommandResult<Vehicle, CreateVehicleCommandHandlerError> handle(final CreateVehicleCommand command) {
         // Ensure owner exists
-        if (this.queryBus.handle(new FindUserByIdQuery(command.ownerId())).isEmpty()) {
+        if (doesOwnerExist(command.ownerId())) {
             return CommandResult.error(OWNER_DOES_NOT_EXISTS);
         }
 
         // Check license plate is not registered
-        if (this.repository.findByLicensePlate(command.licensePlate()).isPresent()) {
+        if (doesLicensePlateAlreadyExist(command.licensePlate())) {
             return CommandResult.error(LICENSE_PLATE_ALREADY_EXISTS);
         }
 
         // Create a new vehicle instance
-        final var identity = new VehicleId(Identifier.provide());
-        final Vehicle vehicle = new Vehicle(identity, command.ownerId(), command.model(), command.seats(),
+        final Vehicle vehicle = new Vehicle(new VehicleId(Identifier.provide()), command.ownerId(), command.model(), command.seats(),
                 Optional.ofNullable(command.registrationDate()).orElseGet(() -> VehicleRegistrationDate.from(dateProvider.now())),
                 command.licensePlate());
 
@@ -52,5 +53,13 @@ public class CreateVehicleCommandHandler implements CommandHandler<CreateVehicle
 
         // Return an ok result
         return CommandResult.ok(vehicle);
+    }
+
+    private boolean doesLicensePlateAlreadyExist(final LicensePlate licensePlate) {
+        return this.repository.findByLicensePlate(licensePlate).isPresent();
+    }
+
+    private boolean doesOwnerExist(final UserId ownerId) {
+        return this.queryBus.handle(new FindUserByIdQuery(ownerId)).isEmpty();
     }
 }

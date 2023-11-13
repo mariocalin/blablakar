@@ -17,4 +17,5 @@ public class VehicleMother {
 
         return new Vehicle(id, ownerId, model, seats, registrationDate, licensePlate);
     }
+
 }
