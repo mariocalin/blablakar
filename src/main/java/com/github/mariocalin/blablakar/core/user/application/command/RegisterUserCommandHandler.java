@@ -26,10 +26,10 @@ public class RegisterUserCommandHandler implements CommandHandler<RegisterUserCo
 
     @Override
     public CommandResult<User, RegisterUserCommandHandlerError> handle(final RegisterUserCommand command) {
-        final var plainPassword = command.getPassword();
+        final var plainPassword = command.password();
         final var encryptedPassword = Password.from(passwordEncoder.encode(plainPassword));
 
-        final var user = new User(new UserId(Identifier.provide()), command.getEmail(), command.getUserName(), encryptedPassword);
+        final var user = new User(new UserId(Identifier.provide()), command.email(), command.userName(), encryptedPassword);
 
         try {
             this.userRepository.create(user);

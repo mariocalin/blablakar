@@ -73,7 +73,7 @@ class CreateVehicleCommandHandlerTest {
         assertThat(savedVehicle.getModel()).isEqualTo(command.model());
         assertThat(savedVehicle.getLicensePlate()).isEqualTo(command.licensePlate());
         assertThat(savedVehicle.getSeats()).isEqualTo(command.seats());
-        assertThat(savedVehicle.getRegistrationDate()).isEqualTo(command.registrationDate().orElseThrow(IllegalStateException::new));
+        assertThat(savedVehicle.getRegistrationDate()).isEqualTo(command.registrationDate());
 
         // Verify
         verify(this.vehicleRepository).save(savedVehicle);

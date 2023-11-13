@@ -14,7 +14,7 @@ import java.util.Set;
 @Component
 public class InMemoryUserRepository implements UserRepository {
 
-    private volatile Set<User> userSet;
+    private final Set<User> userSet;
 
     public InMemoryUserRepository() {
         this.userSet = Collections.synchronizedSet(new HashSet<>());
