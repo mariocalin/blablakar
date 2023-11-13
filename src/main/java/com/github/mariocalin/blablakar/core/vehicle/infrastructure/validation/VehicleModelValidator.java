@@ -10,7 +10,7 @@ public class VehicleModelValidator implements ConstraintValidator<ValidVehicleMo
     public boolean isValid(final String value, final ConstraintValidatorContext context) {
         try {
             VehicleModel.from(value);
-        } catch (final IllegalArgumentException ex) {
+        } catch (final Exception ex) {
             return false;
         }
 
