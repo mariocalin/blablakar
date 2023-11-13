@@ -64,11 +64,11 @@ class CreateVehicleCommandHandlerTest {
 
         final var savedVehicle = result.getSuccessValue();
 
-        assertThat(savedVehicle.getOwnerId()).isEqualTo(command.ownerId());
-        assertThat(savedVehicle.getModel()).isEqualTo(command.model());
-        assertThat(savedVehicle.getLicensePlate()).isEqualTo(command.licensePlate());
-        assertThat(savedVehicle.getSeats()).isEqualTo(command.seats());
-        assertThat(savedVehicle.getRegistrationDate()).isEqualTo(command.registrationDate());
+        assertThat(savedVehicle.ownerId()).isEqualTo(command.ownerId());
+        assertThat(savedVehicle.model()).isEqualTo(command.model());
+        assertThat(savedVehicle.licensePlate()).isEqualTo(command.licensePlate());
+        assertThat(savedVehicle.seats()).isEqualTo(command.seats());
+        assertThat(savedVehicle.registrationDate()).isEqualTo(command.registrationDate());
 
         // Verify
         verify(this.vehicleRepository).save(savedVehicle);
@@ -91,11 +91,11 @@ class CreateVehicleCommandHandlerTest {
 
         final var savedVehicle = result.getSuccessValue();
 
-        assertThat(savedVehicle.getOwnerId()).isEqualTo(command.ownerId());
-        assertThat(savedVehicle.getModel()).isEqualTo(command.model());
-        assertThat(savedVehicle.getLicensePlate()).isEqualTo(command.licensePlate());
-        assertThat(savedVehicle.getSeats()).isEqualTo(command.seats());
-        assertThat(savedVehicle.getRegistrationDate()).isEqualTo(VehicleRegistrationDate.from(TODAY));
+        assertThat(savedVehicle.ownerId()).isEqualTo(command.ownerId());
+        assertThat(savedVehicle.model()).isEqualTo(command.model());
+        assertThat(savedVehicle.licensePlate()).isEqualTo(command.licensePlate());
+        assertThat(savedVehicle.seats()).isEqualTo(command.seats());
+        assertThat(savedVehicle.registrationDate()).isEqualTo(VehicleRegistrationDate.from(TODAY));
 
         // Verify
         verify(this.vehicleRepository).save(savedVehicle);
@@ -125,10 +125,10 @@ class CreateVehicleCommandHandlerTest {
         // Arrange
         final var vehicle = VehicleMother.createVehicle();
         final CreateVehicleCommand command =
-                new CreateVehicleCommand(vehicle.getOwnerId(), vehicle.getModel(), vehicle.getSeats(), vehicle.getLicensePlate(),
-                        vehicle.getRegistrationDate());
+                new CreateVehicleCommand(vehicle.ownerId(), vehicle.model(), vehicle.seats(), vehicle.licensePlate(),
+                        vehicle.registrationDate());
 
-        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.getOwnerId()))).thenReturn(Optional.of(SOME_USER));
+        when(this.queryBus.handle(new FindUserByIdQuery(vehicle.ownerId()))).thenReturn(Optional.of(SOME_USER));
         when(vehicleRepository.findByLicensePlate(command.licensePlate())).thenReturn(
                 Optional.of(vehicle.withLicensePlate(command.licensePlate())));
 

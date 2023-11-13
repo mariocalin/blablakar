@@ -35,7 +35,7 @@ public class VehicleController extends RestBaseController implements VehicleEndp
 
         final CommandResult<Vehicle, CreateVehicleCommandHandlerError> result = this.commandBus.handle(createVehicleCommand);
 
-        return result.map(vehicle -> ResponseEntity.created(URI.create("/v1/vehicle/" + vehicle.getId().value().getPlainValue()))
+        return result.map(vehicle -> ResponseEntity.created(URI.create("/v1/vehicle/" + vehicle.id().value().getPlainValue()))
                 .body(this.vehicleResourceMapper.mapToResource(vehicle))).orElseThrow(this::mapErrorToResponse);
     }
 

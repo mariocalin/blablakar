@@ -33,27 +33,27 @@ public class Vehicle {
         this.licensePlate = Objects.requireNonNull(licensePlate, "licensePlate must not be null");
     }
 
-    public VehicleId getId() {
+    public VehicleId id() {
         return id;
     }
 
-    public UserId getOwnerId() {
+    public UserId ownerId() {
         return ownerId;
     }
 
-    public VehicleModel getModel() {
+    public VehicleModel model() {
         return model;
     }
 
-    public VehicleSeats getSeats() {
+    public VehicleSeats seats() {
         return seats;
     }
 
-    public VehicleRegistrationDate getRegistrationDate() {
+    public VehicleRegistrationDate registrationDate() {
         return registrationDate;
     }
 
-    public LicensePlate getLicensePlate() {
+    public LicensePlate licensePlate() {
         return licensePlate;
     }
 
@@ -75,12 +75,12 @@ public class Vehicle {
     @Override
     public String toString() {
         return new ToStringBuilder(this, JSON_STYLE)
-                .append("id" , id)
-                .append("ownerId" , ownerId)
-                .append("model" , model)
-                .append("licensePlate" , licensePlate)
-                .append("seats" , seats)
-                .append("registrationDate" , registrationDate)
+                .append("id", id)
+                .append("ownerId", ownerId)
+                .append("model", model)
+                .append("licensePlate", licensePlate)
+                .append("seats", seats)
+                .append("registrationDate", registrationDate)
                 .toString();
     }
 
