@@ -11,7 +11,7 @@ public class VehicleMother {
         final VehicleId id = new VehicleId(Identifier.provide());
         final UserId ownerId = new UserId(Identifier.provide());
         final VehicleModel model = VehicleModel.from("Tesla Model 3");
-        final VehicleSeats seats = VehicleSeats.from(5);
+        final VehicleSeats seats = VehicleSeats.from(3);
         final VehicleRegistrationDate registrationDate = VehicleRegistrationDate.from(LocalDate.now());
         final LicensePlate licensePlate = LicensePlate.from("ES1234ACS");
 

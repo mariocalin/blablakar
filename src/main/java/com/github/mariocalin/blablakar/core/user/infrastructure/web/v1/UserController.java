@@ -3,12 +3,14 @@ package com.github.mariocalin.blablakar.core.user.infrastructure.web.v1;
 import com.github.mariocalin.blablakar.core.arch.CommandBus;
 import com.github.mariocalin.blablakar.core.arch.CommandResult;
 import com.github.mariocalin.blablakar.core.arch.QueryBus;
-import com.github.mariocalin.blablakar.core.shared.Identifier;
 import com.github.mariocalin.blablakar.core.shared.web.RestBaseController;
 import com.github.mariocalin.blablakar.core.user.application.command.RegisterUserCommand;
 import com.github.mariocalin.blablakar.core.user.application.command.RegisterUserCommandHandlerError;
 import com.github.mariocalin.blablakar.core.user.application.query.FindUserByIdQuery;
-import com.github.mariocalin.blablakar.core.user.domain.*;
+import com.github.mariocalin.blablakar.core.user.domain.Email;
+import com.github.mariocalin.blablakar.core.user.domain.Password;
+import com.github.mariocalin.blablakar.core.user.domain.User;
+import com.github.mariocalin.blablakar.core.user.domain.Username;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
@@ -43,7 +45,7 @@ public class UserController extends RestBaseController implements UserEndpoint {
 
     @Override
     public ResponseEntity<UserResource> getCurrentUserInformation() {
-        final var query = new FindUserByIdQuery(new UserId(Identifier.from(currentUser().getUserId())));
+        final var query = new FindUserByIdQuery(currentUser());
         return this.queryBus.handle(query).map(this::mapToUserResource).map(ResponseEntity::ok).orElse(ResponseEntity.badRequest().build());
     }
 }

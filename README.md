@@ -48,7 +48,6 @@ A vehicle owner can delete a vehicle from his/her collection of vehicles.
 A vehicle owner can create a trip providing the following information:
 
 - A Vehicle from his/her collection.
-- The seats available for this trip.
 - A Trip name. This is optional.
 - A trip date. The date must be after the current date of the creation.
 - Locations for origin and destination.

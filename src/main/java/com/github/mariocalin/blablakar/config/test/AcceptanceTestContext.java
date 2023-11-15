@@ -20,9 +20,8 @@ import static com.github.mariocalin.blablakar.config.test.AcceptanceFixtures.Use
 @Component
 @Profile("acceptance")
 public class AcceptanceTestContext implements ApplicationRunner {
-
     private static final Logger log = LoggerFactory.getLogger(AcceptanceTestContext.class);
-
+    
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 

@@ -1,73 +1,80 @@
 package com.github.mariocalin.blablakar.core.trip.domain;
 
-import static java.util.Objects.requireNonNull;
-
-import java.util.Set;
-
 import com.github.mariocalin.blablakar.core.user.domain.UserId;
 import com.github.mariocalin.blablakar.core.vehicle.domain.VehicleId;
 import jakarta.validation.constraints.NotNull;
 
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+import static java.util.Objects.requireNonNull;
+
 public class Trip {
 
-  private final TripId tripId;
+    private final TripId tripId;
 
-  private final UserId ownerId;
+    private final UserId ownerId;
 
-  private final VehicleId vehicleId;
+    private final VehicleId vehicleId;
 
-  private final TripName name;
+    private final TripName name;
 
-  private final TripDate date;
+    private final TripDate date;
 
-  private final Location origin;
+    private final Location origin;
 
-  private final Location destination;
+    private final Location destination;
 
-  private final Set<UserId> travellers;
+    private final Set<UserId> travellers;
 
-  public Trip(@NotNull final TripId tripId, @NotNull final UserId ownerId, @NotNull final VehicleId vehicleId, @NotNull final TripName name,
-      @NotNull final TripDate tripDate, @NotNull final Location origin, @NotNull final Location destination,
-      @NotNull final Set<UserId> travellers) {
-    this.tripId = requireNonNull(tripId, "tripId no debe ser nulo");
-    this.ownerId = requireNonNull(ownerId, "ownerId no debe ser nulo");
-    this.vehicleId = requireNonNull(vehicleId, "vehicleId no debe ser nulo");
-    this.name = requireNonNull(name, "name no debe ser nulo");
-    this.date = requireNonNull(tripDate, "date no debe ser nulo");
-    this.origin = requireNonNull(origin, "origin no debe ser nulo");
-    this.destination = requireNonNull(destination, "destination no debe ser nulo");
-    this.travellers = requireNonNull(travellers, "travellers no debe ser nulo");
-  }
+    public Trip(@NotNull final TripId tripId, @NotNull final UserId ownerId, @NotNull final VehicleId vehicleId,
+                @NotNull final TripName name, @NotNull final TripDate tripDate, @NotNull final Location origin,
+                @NotNull final Location destination, @NotNull final Set<UserId> travellers) {
+        this.tripId = requireNonNull(tripId, "tripId no debe ser nulo");
+        this.ownerId = requireNonNull(ownerId, "ownerId no debe ser nulo");
+        this.vehicleId = requireNonNull(vehicleId, "vehicleId no debe ser nulo");
+        this.name = requireNonNull(name, "name no debe ser nulo");
+        this.date = requireNonNull(tripDate, "date no debe ser nulo");
+        this.origin = requireNonNull(origin, "origin no debe ser nulo");
+        this.destination = requireNonNull(destination, "destination no debe ser nulo");
+        this.travellers = requireNonNull(travellers, "travellers no debe ser nulo");
+    }
 
-  public TripId getTripId() {
-    return tripId;
-  }
+    public Trip(@NotNull final TripId tripId, @NotNull final UserId ownerId, @NotNull final VehicleId vehicleId,
+                @NotNull final TripName name, @NotNull final TripDate tripDate, @NotNull final Location origin,
+                @NotNull final Location destination) {
+        this(tripId, ownerId, vehicleId, name, tripDate, origin, destination, new LinkedHashSet<>());
+    }
 
-  public UserId getOwnerId() {
-    return ownerId;
-  }
+    public TripId getTripId() {
+        return tripId;
+    }
 
-  public VehicleId getVehicleId() {
-    return vehicleId;
-  }
+    public UserId getOwnerId() {
+        return ownerId;
+    }
 
-  public TripName getName() {
-    return name;
-  }
+    public VehicleId getVehicleId() {
+        return vehicleId;
+    }
 
-  public TripDate getDate() {
-    return date;
-  }
+    public TripName getName() {
+        return name;
+    }
 
-  public Location getOrigin() {
-    return origin;
-  }
+    public TripDate getDate() {
+        return date;
+    }
 
-  public Location getDestination() {
-    return destination;
-  }
+    public Location getOrigin() {
+        return origin;
+    }
 
-  public Set<UserId> getTravellers() {
-    return Set.copyOf(travellers);
-  }
+    public Location getDestination() {
+        return destination;
+    }
+
+    public Set<UserId> getTravellers() {
+        return Set.copyOf(travellers);
+    }
 }

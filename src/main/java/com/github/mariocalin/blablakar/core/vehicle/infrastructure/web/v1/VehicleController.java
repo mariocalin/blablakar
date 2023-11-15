@@ -5,10 +5,9 @@ import com.github.mariocalin.blablakar.core.arch.CommandResult;
 import com.github.mariocalin.blablakar.core.arch.QueryBus;
 import com.github.mariocalin.blablakar.core.shared.web.RestBaseController;
 import com.github.mariocalin.blablakar.core.shared.web.WrongParametersException;
-import com.github.mariocalin.blablakar.core.user.domain.UserId;
 import com.github.mariocalin.blablakar.core.vehicle.application.command.CreateVehicleCommand;
 import com.github.mariocalin.blablakar.core.vehicle.application.command.CreateVehicleCommandHandlerError;
-import com.github.mariocalin.blablakar.core.vehicle.application.query.FindVehicleByIdQuery;
+import com.github.mariocalin.blablakar.core.vehicle.application.query.FindVehicleByIdAndOwnerIdQuery;
 import com.github.mariocalin.blablakar.core.vehicle.domain.*;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
@@ -29,8 +28,8 @@ public class VehicleController extends RestBaseController implements VehicleEndp
     @Override
     public ResponseEntity<VehicleResource> createVehicle(final CreateVehicleRequest request) {
         final var createVehicleCommand =
-                new CreateVehicleCommand(UserId.from(currentUser().getUserId()), VehicleModel.from(request.model()),
-                        VehicleSeats.from(request.seats()), LicensePlate.from(request.licensePlate()),
+                new CreateVehicleCommand(currentUser(), VehicleModel.from(request.model()), VehicleSeats.from(request.seats()),
+                        LicensePlate.from(request.licensePlate()),
                         Optional.ofNullable(request.registrationDate()).map(VehicleRegistrationDate::from).orElse(null));
 
         final CommandResult<Vehicle, CreateVehicleCommandHandlerError> result = this.commandBus.handle(createVehicleCommand);
@@ -45,7 +44,7 @@ public class VehicleController extends RestBaseController implements VehicleEndp
 
     @Override
     public ResponseEntity<VehicleResource> findVehicleById(final String vehicleId) {
-        final var query = new FindVehicleByIdQuery(VehicleId.from(vehicleId));
+        final var query = new FindVehicleByIdAndOwnerIdQuery(VehicleId.from(vehicleId), currentUser());
         return this.queryBus.handle(query).map(this.vehicleResourceMapper::mapToResource).map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.badRequest().build());
     }
