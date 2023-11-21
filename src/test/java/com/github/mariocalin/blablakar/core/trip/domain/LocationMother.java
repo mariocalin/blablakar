@@ -1,6 +1,4 @@
-package com.github.mariocalin.blablakar.core.trip.application.domain;
-
-import com.github.mariocalin.blablakar.core.trip.domain.Location;
+package com.github.mariocalin.blablakar.core.trip.domain;
 
 import java.util.Random;
 

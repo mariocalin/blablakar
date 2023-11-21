@@ -78,4 +78,36 @@ class CommandResultTest {
         assertTrue(result.isError());
         assertEquals("Default 42", orElseResult);
     }
+
+    @Test
+    void flatMapSuccess() {
+        final CommandResult<Integer, String> result = CommandResult.ok(42);
+
+        // Mapping a success value to a new CommandResult
+        final CommandResult<String, String> mappedResult = result.flatMap(value ->
+                CommandResult.ok("Result: " + value));
+
+        assertTrue(mappedResult.isSuccess());
+        assertEquals("Result: 42", mappedResult.getSuccessValue());
+    }
+
+    @Test
+    void flatMapError() {
+        final CommandResult<Integer, String> result = CommandResult.error("Error occurred");
+
+        // Mapping an error value should bypass the mapping and keep the error
+        final CommandResult<String, String> mappedResult = result.flatMap(value ->
+                CommandResult.ok("Result: " + value));
+
+        assertTrue(mappedResult.isError());
+        assertEquals("Error occurred", mappedResult.getErrorValue());
+    }
+
+    @Test
+    void flatMapNullMapper() {
+        final CommandResult<Integer, String> result = CommandResult.ok(42);
+
+        // Trying to flatMap with a null mapper should throw an exception
+        assertThrows(NullPointerException.class, () -> result.flatMap(null));
+    }
 }

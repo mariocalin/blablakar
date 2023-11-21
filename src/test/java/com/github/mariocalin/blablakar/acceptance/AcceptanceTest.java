@@ -15,7 +15,7 @@ import org.springframework.test.context.ContextConfiguration;
 import java.util.HashMap;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ActiveProfiles("acceptance")
+@ActiveProfiles("feature")
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.NONE)
 @ContextConfiguration(classes = ContextConfiguration.class)
 public abstract class AcceptanceTest {
@@ -47,7 +47,7 @@ public abstract class AcceptanceTest {
     }
 
     protected RequestSpecification getCurrentUserRequestAuthorization() {
-        return RestAssured.given().request().headers("Authorization" , "Bearer " + getCurrentUserAuthToken());
+        return RestAssured.given().request().headers("Authorization", "Bearer " + getCurrentUserAuthToken());
     }
 
     @BeforeAll

@@ -18,22 +18,21 @@ import java.util.Set;
 
 @RestControllerAdvice
 public class ApiExceptionHandler {
-
     private static final Logger logger = LoggerFactory.getLogger(ApiExceptionHandler.class);
+    private static final String WRONG_PARAMETERS = "WRONG_PARAMETERS";
 
     @ExceptionHandler(value = {WrongParametersException.class})
     public ResponseEntity<ApiError> handleApiException(final WrongParametersException apiException) {
-        final ApiError apiError =
-                new ApiError(LocalDateTime.now(), apiException.getMessage(), "WRONG_PARAMETERS" , apiException.fields());
+        logger.debug(apiException.getMessage(), apiException);
+        final ApiError apiError = new ApiError(LocalDateTime.now(), apiException.getMessage(), WRONG_PARAMETERS, apiException.fields());
         return ResponseEntity.badRequest().body(apiError);
     }
-
 
     @ExceptionHandler(value = {ConstraintViolationException.class})
     public ResponseEntity<ApiError> handleApiRequestException(final ConstraintViolationException ex) {
         logger.debug(ex.getMessage(), ex);
         final Map<String, String> violationMap = this.getParameterViolationMap(ex);
-        final var apiError = new ApiError(LocalDateTime.now(), "wrong parameters" , "WRONG_PARAMETERS" , violationMap);
+        final var apiError = new ApiError(LocalDateTime.now(), "wrong parameters", WRONG_PARAMETERS, violationMap);
         return ResponseEntity.badRequest().body(apiError);
     }
 
@@ -47,7 +46,7 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiError> handleMethodApiErrorResponseEntity(final MethodArgumentNotValidException ex) {
         logger.debug(ex.getMessage(), ex);
         final Map<String, String> violationMap = this.getParameterViolationMap(ex);
-        final var apiError = new ApiError(LocalDateTime.now(), "wrong parameters" , "WRONG_PARAMETERS" , violationMap);
+        final var apiError = new ApiError(LocalDateTime.now(), "wrong parameters", WRONG_PARAMETERS, violationMap);
         return ResponseEntity.badRequest().body(apiError);
     }
 

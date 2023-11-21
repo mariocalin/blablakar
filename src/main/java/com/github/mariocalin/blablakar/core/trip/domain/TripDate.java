@@ -9,4 +9,8 @@ public record TripDate(@NonNull LocalDateTime value) {
     public TripDate {
         Objects.requireNonNull(value);
     }
+
+    public static TripDate from(@NonNull final LocalDateTime localDateTime) {
+        return new TripDate(localDateTime);
+    }
 }

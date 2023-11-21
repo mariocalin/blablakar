@@ -3,7 +3,7 @@ package com.github.mariocalin.blablakar.core.trip.application.command;
 import com.github.mariocalin.blablakar.core.arch.QueryBus;
 import com.github.mariocalin.blablakar.core.shared.DateProvider;
 import com.github.mariocalin.blablakar.core.trip.application.TripRepository;
-import com.github.mariocalin.blablakar.core.trip.application.domain.LocationMother;
+import com.github.mariocalin.blablakar.core.trip.domain.LocationMother;
 import com.github.mariocalin.blablakar.core.trip.domain.TripDate;
 import com.github.mariocalin.blablakar.core.trip.domain.TripName;
 import com.github.mariocalin.blablakar.core.user.UserMother;
@@ -87,20 +87,11 @@ class CreateTripCommandHandlerTest {
     @DisplayName("Should not create a trip when date provided is in the past")
     void should_not_create_trip_when_date_is_past() {
         // Given
-        final Vehicle vehicle = VehicleMother.createVehicle();
-        final var tripDate = new TripDate(LocalDateTime.now().plusDays(7));
-        final var originLocation = LocationMother.create();
-        final var desitnationLocation = LocationMother.create();
-        final var tripName = new TripName("This is a trip sample");
-
-        final var command =
-                new CreateTripCommand(SOME_USER.getUserId(), vehicle.id(), tripDate, originLocation, desitnationLocation, tripName);
+        final var command = CreateTripCommandMother.create();
 
         final var queryOwner = new FindUserByIdQuery(command.ownerId());
         when(this.queryBus.handle(queryOwner)).thenReturn(Optional.of(SOME_USER));
-        final var queryVehicle = new FindVehicleByIdAndOwnerIdQuery(command.vehicleId(), command.ownerId());
-        when(this.queryBus.handle(queryVehicle)).thenReturn(Optional.of(vehicle));
-        when(this.dateProvider.timeNow()).thenReturn(tripDate.value().plusDays(2));
+        when(this.dateProvider.timeNow()).thenReturn(command.tripDate().value().plusDays(2));
 
         // When
         final var result = this.sut.handle(command);
@@ -109,7 +100,7 @@ class CreateTripCommandHandlerTest {
         CommandResultAssert.assertThat(result).isError(CreateTripCommandHandlerError.DATE_IS_PAST);
 
         verify(this.queryBus).handle(queryOwner);
-        verify(this.queryBus).handle(queryVehicle);
+        verifyNoMoreInteractions(this.queryBus);
         verifyNoInteractions(this.tripRepository);
     }
 
@@ -146,6 +137,7 @@ class CreateTripCommandHandlerTest {
         assertThat(trip.getName()).isEqualTo(tripName);
         assertThat(trip.getOrigin()).isEqualTo(originLocation);
         assertThat(trip.getDestination()).isEqualTo(desitnationLocation);
+        assertThat(trip.getCountAvailableSeats()).isEqualTo(vehicle.seats().value());
 
         verify(this.queryBus).handle(queryOwner);
         verify(this.queryBus).handle(queryVehicle);

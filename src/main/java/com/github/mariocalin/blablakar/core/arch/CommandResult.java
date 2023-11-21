@@ -73,4 +73,13 @@ public final class CommandResult<R, E> {
         }
     }
 
+    public <T> CommandResult<T, E> flatMap(final Function<? super R, CommandResult<T, E>> mapper) {
+        Objects.requireNonNull(mapper);
+        if (isSuccess()) {
+            return mapper.apply(successValue);
+        } else {
+            return CommandResult.error(errorValue);
+        }
+    }
+
 }

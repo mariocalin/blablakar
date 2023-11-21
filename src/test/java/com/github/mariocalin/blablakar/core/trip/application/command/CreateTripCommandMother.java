@@ -1,7 +1,7 @@
 package com.github.mariocalin.blablakar.core.trip.application.command;
 
 import com.github.mariocalin.blablakar.core.shared.Identifier;
-import com.github.mariocalin.blablakar.core.trip.application.domain.LocationMother;
+import com.github.mariocalin.blablakar.core.trip.domain.LocationMother;
 import com.github.mariocalin.blablakar.core.trip.domain.TripDate;
 import com.github.mariocalin.blablakar.core.trip.domain.TripName;
 import com.github.mariocalin.blablakar.core.user.domain.UserId;
