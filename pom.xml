@@ -8,7 +8,7 @@
         <artifactId>spring-boot-starter-parent</artifactId>
         <groupId>org.springframework.boot</groupId>
         <relativePath/>
-        <version>3.1.5</version> <!-- lookup parent from repository -->
+        <version>3.2.0</version> <!-- lookup parent from repository -->
     </parent>
 
     <description>Skills showcase project.</description>
@@ -18,7 +18,7 @@
 
     <properties>
         <h2.version>2.0.204</h2.version>
-        <java.version>17</java.version>
+        <java.version>21</java.version>
         <junit.platform.version>1.9.2</junit.platform.version>
         <jwt.version>0.11.5</jwt.version>
         <maven.compiler.source>17</maven.compiler.source>
