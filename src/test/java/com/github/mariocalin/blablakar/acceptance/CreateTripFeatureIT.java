@@ -91,9 +91,8 @@ class CreateTripFeatureIT extends AcceptanceTest {
                 .contentType(ContentType.JSON).post("/v1/trip/");
 
         // Then
-
         assertThat(response).hasStatusCode(HttpStatus.BAD_REQUEST).hasJsonPathValue("type", "WRONG_PARAMETERS")
-                .hasNonEmptyJsonPath("error.vehicle.id");
+                .hasNonEmptyJsonPath("error.vehicleId");
     }
 
     @Test
@@ -101,7 +100,7 @@ class CreateTripFeatureIT extends AcceptanceTest {
     void user_cannot_create_trip_with_vehicle_that_does_not_exist() {
         // Given
         final Map<String, Object> requestParameters = new HashMap<>();
-        final var date = LocalDateTime.of(2023, 1, 1, 10, 0, 0);
+        final var date = LocalDateTime.now().plusDays(1);
 
         final var tripName = "Trip from Murcia to Madrid";
         final var originLocation = Map.of("latitude", 38.00527885676373, "longitude", -1.157313236690662);
@@ -127,7 +126,7 @@ class CreateTripFeatureIT extends AcceptanceTest {
     void user_cannot_create_trip_without_origin_or_destination() {
         // Given
         final Map<String, Object> requestParameters = new HashMap<>();
-        final var date = LocalDateTime.of(2023, 1, 1, 10, 0, 0);
+        final var date = LocalDateTime.now().plusDays(1);
 
         final var tripName = "Trip from Murcia to Madrid";
 
