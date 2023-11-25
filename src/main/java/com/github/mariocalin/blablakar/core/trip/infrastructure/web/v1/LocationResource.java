@@ -4,7 +4,7 @@ import org.springframework.lang.NonNull;
 
 import java.util.Objects;
 
-public record LocationResource(@NonNull Long latitude, @NonNull Long longitude) {
+public record LocationResource(@NonNull Double latitude, @NonNull Double longitude) {
 
     public LocationResource {
         Objects.requireNonNull(latitude);

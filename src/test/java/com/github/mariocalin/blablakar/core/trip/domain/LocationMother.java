@@ -14,7 +14,7 @@ public class LocationMother {
         return new Location(getRandomCoordinate(MIN_LATITUDE, MAX_LATITUDE), getRandomCoordinate(MIN_LONGITUDE, MAX_LONGITUDE));
     }
 
-    private static Long getRandomCoordinate(final Long min, final Long max) {
-        return min + (long) (random.nextDouble() * (max - min + 1));
+    private static Double getRandomCoordinate(final Long min, final Long max) {
+        return (double) (min + (long) (random.nextDouble() * (max - min + 1)));
     }
 }

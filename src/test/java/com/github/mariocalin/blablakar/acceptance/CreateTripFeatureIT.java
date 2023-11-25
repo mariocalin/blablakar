@@ -61,11 +61,11 @@ class CreateTripFeatureIT extends AcceptanceTest {
         final var tripId = response.jsonPath().getString("id");
 
         assertThat(response).hasStatusCode(HttpStatus.CREATED).hasHeaderWithValue("location", "/v1/trip/" + tripId)
-                .hasNonEmptyJsonPath("id").hasJsonPathValue("name", tripName).hasJsonPathValue("date", date.toString())
-                .hasJsonPathValue("origin.latitude", originLocation.get("latitude").toString())
-                .hasJsonPathValue("origin.longitude", originLocation.get("longitude").toString())
-                .hasJsonPathValue("destination.latitude", destinationLocation.get("latitude").toString())
-                .hasJsonPathValue("destination.longitude", destinationLocation.get("longitude").toString())
+                .hasNonEmptyJsonPath("id").hasJsonPathValue("name", tripName).hasJsonPathDateValue("date", date)
+                .hasJsonPathDoubleValue("origin.latitude", originLocation.get("latitude"))
+                .hasJsonPathDoubleValue("origin.longitude", originLocation.get("longitude"))
+                .hasJsonPathDoubleValue("destination.latitude", destinationLocation.get("latitude"))
+                .hasJsonPathDoubleValue("destination.longitude", destinationLocation.get("longitude"))
                 .hasJsonPathIntegerValue("seats", this.vehicleSeats.value())
                 .hasJsonPathValue("vehicleId", this.vehicleId.value().getPlainValue());
     }

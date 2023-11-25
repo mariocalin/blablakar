@@ -27,7 +27,6 @@ public class TripController extends RestBaseController implements TripEndpoint {
         this.tripResourceMapper = tripResourceMapper;
     }
 
-
     @Override
     public ResponseEntity<TripResource> createTrip(final CreateTripRequest request) {
         final CreateTripCommand command = createCommandFromRequest(request);
@@ -41,8 +40,11 @@ public class TripController extends RestBaseController implements TripEndpoint {
     }
 
     private CreateTripCommand createCommandFromRequest(final CreateTripRequest request) {
-        return new CreateTripCommand(currentUser(), VehicleId.from(request.vehicleId()),
-                TripDate.from(request.date()), new Location(request.origin().latitude(), request.origin().longitude()),
-                new Location(request.destination().latitude(), request.destination().longitude()), TripName.from(request.name()));
+        return new CreateTripCommand(currentUser(), VehicleId.from(request.vehicleId()), TripDate.from(request.date()),
+                getLocationFrom(request.origin()), getLocationFrom(request.destination()), TripName.from(request.name()));
+    }
+
+    private Location getLocationFrom(final LocationRequest request) {
+        return new Location(request.latitude(), request.longitude());
     }
 }
