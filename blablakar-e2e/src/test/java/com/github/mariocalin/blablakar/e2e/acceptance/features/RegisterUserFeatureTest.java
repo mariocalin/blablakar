@@ -12,9 +12,9 @@ import org.slf4j.LoggerFactory;
 
 import java.util.Map;
 
-class RegisterUserFeature extends FeatureTest {
+class RegisterUserFeatureTest extends FeatureTest {
 
-    private static final Logger log = LoggerFactory.getLogger(RegisterUserFeature.class);
+    private static final Logger log = LoggerFactory.getLogger(RegisterUserFeatureTest.class);
 
     @Test
     @DisplayName("Register user with username, email and secure password")

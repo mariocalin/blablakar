@@ -13,7 +13,7 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
-class CreateTripFeature extends FeatureTest {
+class CreateTripFeatureTest extends FeatureTest {
 
     private final Integer vehicleSeats = 4;
     private String vehicleId;

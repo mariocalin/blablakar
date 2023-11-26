@@ -14,7 +14,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @TestMethodOrder(OrderAnnotation.class)
-class CreateVehicleFeature extends FeatureTest {
+class CreateVehicleFeatureTest extends FeatureTest {
 
     private final String licensePlate = "ES1234ART";
 

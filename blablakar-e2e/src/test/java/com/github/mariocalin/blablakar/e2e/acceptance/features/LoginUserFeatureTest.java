@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.util.HashMap;
 import java.util.Map;
 
-class LoginUserFeature extends FeatureTest {
+class LoginUserFeatureTest extends FeatureTest {
 
     @Test
     @DisplayName("Login with an existing username and password")
