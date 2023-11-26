@@ -1,4 +1,4 @@
-name: Java CI with Maven
+name: Verify application
 
 on:
   push:
@@ -33,6 +33,6 @@ jobs:
         run: |
           java -jar -Dspring.profiles.active=acceptance blablakar-web/target/blablakar-web-0.0.1-SNAPSHOT.jar &
           sleep 8s
-          
+
       - name: Run e2e tests
         run: mvn test -pl blablakar-e2e
