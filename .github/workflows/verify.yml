@@ -1,0 +1,38 @@
+name: Verify application
+
+on:
+  push:
+    branches: [ "main", "develop" ]
+  pull_request:
+    branches: [ "main", "develop" ]
+
+jobs:
+  verify:
+
+    runs-on: ubuntu-22.04
+
+    steps:
+      - uses: actions/checkout@v3
+      - name: Set up JDK
+        uses: actions/setup-java@v3
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Compile sources
+        run: mvn -B compile test-compile
+
+      - name: Test web module
+        run: mvn -B verify -pl blablakar-web
+
+      - name: Build web application
+        run: mvn -B package -pl blablakar-web
+
+      - name: Run Blablakar-web in acceptance mode
+        run: |
+          java -jar -Dspring.profiles.active=acceptance blablakar-web/target/blablakar-web-0.0.1-SNAPSHOT.jar &
+          sleep 8s
+
+      - name: Run e2e tests
+        run: mvn test -pl blablakar-e2e
