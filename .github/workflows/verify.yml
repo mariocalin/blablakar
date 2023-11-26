@@ -7,7 +7,7 @@ on:
     branches: [ "main", "develop" ]
 
 jobs:
-  build:
+  verify:
 
     runs-on: ubuntu-22.04
 
