@@ -1,6 +1,5 @@
 package com.github.mariocalin.blablakar.e2e.acceptance.features;
 
-import com.github.mariocalin.blablakar.e2e.acceptance.config.AcceptanceFixtures;
 import io.restassured.RestAssured;
 import io.restassured.http.ContentType;
 import io.restassured.specification.RequestSpecification;
@@ -12,6 +11,7 @@ import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.ContextConfiguration;
 
 import java.util.HashMap;
+import java.util.Map;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 @ActiveProfiles("test")
@@ -24,34 +24,53 @@ public abstract class FeatureTest {
     @Value("${server.port}")
     private int serverPort;
 
-    protected synchronized static String getCurrentUserAuthToken() {
-        if (authToken == null) {
-            authToken = loginAndRetrieveToken();
-        }
-        return authToken;
-    }
-
     protected static String getCurrentUserId() {
-        return AcceptanceFixtures.UserFixture.EXISTING_USER_ID;
+        return UserFixture.TEST_USER_ID;
     }
 
-    private static String loginAndRetrieveToken() {
-        final var requestParameters = new HashMap<>(AcceptanceFixtures.UserFixture.EXISTING_USER_PARAMETERS);
-        requestParameters.remove("email");
+    private static synchronized void createAndLoginCurrentUser() {
+        if (authToken == null) {
+            // Create test user
+            final var username = UserFixture.TEST_USER_PARAMETERS.get("username");
+            final var email = UserFixture.TEST_USER_PARAMETERS.get("email");
+            final var password = UserFixture.TEST_USER_PARAMETERS.get("password");
+            var requestParameters = Map.of("userName", username, "email", email, "password", password);
 
-        final var response = RestAssured.given().request().contentType(ContentType.JSON).body(requestParameters).when()
-                .contentType(ContentType.JSON).post("/auth/");
+            var response =
+                    RestAssured.given().request().contentType(ContentType.JSON).body(requestParameters).when().contentType(ContentType.JSON)
+                            .post("/v1/user/register");
 
-        return response.jsonPath().getString("token");
-    }
+            UserFixture.TEST_USER_ID = response.getBody().jsonPath().get("userId");
 
-    protected RequestSpecification getCurrentUserRequestAuthorization() {
-        return RestAssured.given().request().headers("Authorization", "Bearer " + getCurrentUserAuthToken());
+            // Login with the test user
+            requestParameters = new HashMap<>(UserFixture.TEST_USER_PARAMETERS);
+            requestParameters.remove("email");
+
+            response =
+                    RestAssured.given().request().contentType(ContentType.JSON).body(requestParameters).when().contentType(ContentType.JSON)
+                            .post("/auth/");
+
+            authToken = response.jsonPath().getString("token");
+        }
     }
 
     @BeforeAll
     void setup() {
         RestAssured.baseURI = "http://localhost";
         RestAssured.port = serverPort;
+
+        createAndLoginCurrentUser();
+    }
+
+    protected RequestSpecification getCurrentUserRequestAuthorization() {
+        return RestAssured.given().request().headers("Authorization", "Bearer " + authToken);
+    }
+
+    public static class UserFixture {
+
+        public static final Map<String, String> TEST_USER_PARAMETERS =
+                Map.of("username", "testuser", "password", "testpassword", "email", "testuser@email.com");
+
+        public static String TEST_USER_ID = "";
     }
 }

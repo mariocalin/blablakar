@@ -1,6 +1,5 @@
 package com.github.mariocalin.blablakar.e2e.acceptance.features;
 
-import com.github.mariocalin.blablakar.e2e.acceptance.config.AcceptanceFixtures;
 import com.github.mariocalin.blablakar.e2e.acceptance.utils.HttpStatus;
 import com.github.mariocalin.blablakar.e2e.acceptance.utils.RestAssuredResponseAssert;
 import io.restassured.RestAssured;
@@ -18,7 +17,7 @@ class LoginUserFeatureTest extends FeatureTest {
     void login_existing_username_password() {
         // Given:
         // An existing credentials with username, password
-        final var requestParameters = new HashMap<>(AcceptanceFixtures.UserFixture.EXISTING_USER_PARAMETERS);
+        final var requestParameters = new HashMap<>(UserFixture.TEST_USER_PARAMETERS);
         requestParameters.remove("email");
 
         // When
