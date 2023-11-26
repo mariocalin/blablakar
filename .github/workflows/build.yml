@@ -28,20 +28,11 @@ jobs:
 
       - name: Build web application
         run: mvn -B package -pl blablakar-web
-  e2e-tests:
-    runs-on: ubuntu-22.04
-    needs: build
-    steps:
-      - name: Set up JDK
-        uses: actions/setup-java@v3
-        with:
-          java-version: '21'
-          distribution: 'temurin'
 
       - name: Run Blablakar-web in acceptance mode
         run: |
           java -jar -Dspring.profiles.active=acceptance blablakar-web/target/blablakar-web-0.0.1-SNAPSHOT.jar &
           sleep 8s
-
+          
       - name: Run e2e tests
         run: mvn test -pl blablakar-e2e
