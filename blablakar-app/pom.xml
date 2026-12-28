@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.mariocalin</groupId>
+        <artifactId>blablakar</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>blablakar-app</artifactId>
+    <packaging>jar</packaging>
+
+    <properties>
+        <archunit.version>1.5.1</archunit.version>
+        <!-- The one that uses the version of OpenTelemetry of Spring Boot -->
+        <opentelemetry-logback.version>2.34.0-alpha</opentelemetry-logback.version>
+        <springdoc.version>3.3.0</springdoc.version>
+        <spring-boot.run.skip>false</spring-boot.run.skip>
+        <!-- spring-boot:run uses the local profile, which has a JWT key. Override it with -Dspring-boot.run.profiles -->
+        <spring-boot.run.profiles>local</spring-boot.run.profiles>
+    </properties>
+
+    <dependencies>
+        <!-- The domain and the use cases -->
+        <dependency>
+            <artifactId>blablakar-core</artifactId>
+            <groupId>com.github.mariocalin</groupId>
+        </dependency>
+        <!-- The SPA, as static resources -->
+        <dependency>
+            <artifactId>blablakar-web</artifactId>
+            <groupId>com.github.mariocalin</groupId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- SPRING -->
+        <dependency>
+            <artifactId>spring-boot-configuration-processor</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <artifactId>spring-boot-starter-webmvc</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>spring-boot-starter-data-jdbc</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>spring-boot-starter-security</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>spring-boot-starter-validation</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+        <!-- Sends the emails with SMTP -->
+        <dependency>
+            <artifactId>spring-boot-starter-mail</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <!-- The metrics and the health of the application, with Micrometer -->
+        <dependency>
+            <artifactId>spring-boot-starter-actuator</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <!-- The traces, with OpenTelemetry -->
+        <dependency>
+            <artifactId>spring-boot-starter-opentelemetry</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+        <!-- Sends the log with OpenTelemetry too -->
+        <dependency>
+            <artifactId>opentelemetry-logback-appender-1.0</artifactId>
+            <groupId>io.opentelemetry.instrumentation</groupId>
+            <version>${opentelemetry-logback.version}</version>
+        </dependency>
+
+        <!-- Spring Security JWT: validates the tokens and signs them with Nimbus -->
+        <dependency>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+
+        <!-- The OpenAPI document of the API, generated from the controllers. Without Swagger UI -->
+        <dependency>
+            <artifactId>springdoc-openapi-starter-webmvc-api</artifactId>
+            <groupId>org.springdoc</groupId>
+            <version>${springdoc.version}</version>
+        </dependency>
+
+        <!-- DATABASE -->
+        <dependency>
+            <artifactId>spring-boot-starter-flyway</artifactId>
+            <groupId>org.springframework.boot</groupId>
+        </dependency>
+        <!-- Flyway supports MariaDB with its MySQL module -->
+        <dependency>
+            <artifactId>flyway-mysql</artifactId>
+            <groupId>org.flywaydb</groupId>
+            <scope>runtime</scope>
+        </dependency>
+        <dependency>
+            <artifactId>mariadb-java-client</artifactId>
+            <groupId>org.mariadb.jdbc</groupId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <dependency>
+            <artifactId>spring-security-test</artifactId>
+            <groupId>org.springframework.security</groupId>
+            <scope>test</scope>
+        </dependency>
+
+        <!-- UTILS AND JAVA LIBRARIES -->
+        <dependency>
+            <artifactId>jspecify</artifactId>
+            <groupId>org.jspecify</groupId>
+        </dependency>
+        <dependency>
+            <artifactId>commons-lang3</artifactId>
+            <groupId>org.apache.commons</groupId>
+        </dependency>
+
+        <!-- TESTING -->
+        <dependency>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <artifactId>micrometer-tracing-test</artifactId>
+            <groupId>io.micrometer</groupId>
+            <scope>test</scope>
+        </dependency>
+        <!-- The tests of the repositories, against a real MariaDB -->
+        <dependency>
+            <artifactId>spring-boot-starter-data-jdbc-test</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <artifactId>spring-boot-testcontainers</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <artifactId>testcontainers-mariadb</artifactId>
+            <groupId>org.testcontainers</groupId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <artifactId>assertj-core</artifactId>
+            <groupId>org.assertj</groupId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <artifactId>junit-platform-suite</artifactId>
+            <groupId>org.junit.platform</groupId>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <artifactId>archunit</artifactId>
+            <groupId>com.tngtech.archunit</groupId>
+            <version>${archunit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <!-- Without the version, so that the Makefile and the Dockerfile do not change with each release -->
+        <finalName>${project.artifactId}</finalName>
+        <plugins>
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.diffplug.spotless</groupId>
+                <artifactId>spotless-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>com.github.spotbugs</groupId>
+                <artifactId>spotbugs-maven-plugin</artifactId>
+                <configuration>
+                    <excludeFilterFile>${project.basedir}/spotbugs-exclude.xml</excludeFilterFile>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>

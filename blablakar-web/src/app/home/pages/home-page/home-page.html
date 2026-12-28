@@ -1,0 +1,58 @@
+<section class="hero">
+  <div class="pitch">
+    <h1>You are driving there anyway. Take someone along.</h1>
+    <p>Publish your trip, share the seats you have free and travel in better company.</p>
+    <div class="actions">
+      @if (isLoggedIn()) {
+        <a matButton="filled" routerLink="/trips/new">Publish a trip</a>
+        <a matButton="outlined" routerLink="/vehicles">My vehicles</a>
+      } @else {
+        <a matButton="filled" routerLink="/register">Create account</a>
+        <a matButton="outlined" routerLink="/login">Log in</a>
+      }
+    </div>
+  </div>
+
+  <div class="scene">
+    <svg viewBox="0 0 480 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <g fill="none" stroke-linecap="round">
+        <path class="side-road" d="M-20 90C120 60 180 170 300 130S440 20 520 40" />
+        <path class="side-road" d="M330 460C300 360 400 330 390 240S440 130 520 150" />
+        <path class="road" d="M60 460C40 330 210 340 200 220S330 90 410 -20" />
+        <path class="lane" d="M60 460C40 330 210 340 200 220S330 90 410 -20" />
+      </g>
+      <g class="car">
+        <rect class="body" x="-17" y="-9" width="34" height="18" rx="6" />
+        <path class="window" d="M3-6h5q3 6 0 12H3zM-11-6h4V6h-4z" />
+      </g>
+    </svg>
+    <app-trip-card
+      name="An example of a trip"
+      origin="Murcia"
+      destination="Madrid"
+      date="2027-05-14T17:30"
+      [seats]="3"
+    />
+  </div>
+</section>
+
+<section class="steps">
+  <h2>From your garage to the road</h2>
+  <ol>
+    <li>
+      <mat-icon svgIcon="person" />
+      <h3>Create your account</h3>
+      <p>You only need an email, a username and a password.</p>
+    </li>
+    <li>
+      <mat-icon svgIcon="car" />
+      <h3>Add your car</h3>
+      <p>Tell us the model, the license plate and how many passengers fit.</p>
+    </li>
+    <li>
+      <mat-icon svgIcon="destination" />
+      <h3>Publish your trip</h3>
+      <p>Choose where you go, when you leave and how many seats you offer.</p>
+    </li>
+  </ol>
+</section>

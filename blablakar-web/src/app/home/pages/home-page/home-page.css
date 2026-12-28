@@ -1,0 +1,178 @@
+.hero {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 3.5rem;
+}
+
+.pitch h1 {
+  font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.pitch p {
+  max-width: 30rem;
+  margin-top: 1.25rem;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 1.1875rem;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 2rem;
+}
+
+.scene {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 26rem;
+  padding: 1.5rem;
+  box-sizing: border-box;
+  border-radius: var(--mat-sys-corner-extra-large);
+  background: var(--app-brand);
+  overflow: hidden;
+}
+
+.scene svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.side-road {
+  stroke: #1c54ad;
+  stroke-width: 14;
+}
+
+.road {
+  stroke: var(--app-brand-dark);
+  stroke-width: 44;
+}
+
+.lane {
+  stroke: var(--app-sky);
+  stroke-dasharray: 18 22;
+  stroke-width: 4;
+}
+
+/* It drives along the path of the road. Without animations, it waits above the card */
+.car {
+  offset-path: path('M60 460C40 330 210 340 200 220S330 90 410 -20');
+  offset-distance: 82%;
+  animation: drive 10s linear infinite;
+}
+
+.car .body {
+  fill: #fff;
+}
+
+.car .window {
+  fill: var(--app-brand);
+}
+
+@keyframes drive {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+.scene app-trip-card {
+  position: relative;
+}
+
+.steps {
+  margin-top: 5rem;
+}
+
+.steps h2 {
+  color: var(--app-brand-dark);
+  font-size: 1.75rem;
+  letter-spacing: -0.02em;
+}
+
+.steps ol {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  margin: 2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The steps are stops of the same road */
+.steps li {
+  position: relative;
+  padding-top: 4rem;
+}
+
+.steps mat-icon {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 0;
+  box-sizing: border-box;
+  width: 3rem;
+  height: 3rem;
+  padding: 0.75rem;
+  border-radius: 50%;
+  background: var(--mat-sys-primary);
+  color: var(--mat-sys-on-primary);
+}
+
+.steps li:not(:last-child)::after {
+  position: absolute;
+  top: 1.375rem;
+  right: -2rem;
+  left: 3rem;
+  height: 0.25rem;
+  background: var(--app-sky);
+  content: '';
+}
+
+.steps h3 {
+  font-size: 1.125rem;
+}
+
+.steps p {
+  margin-top: 0.375rem;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+@media (max-width: 50rem) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: 2.5rem;
+  }
+
+  .steps {
+    margin-top: 3.5rem;
+  }
+
+  .steps ol {
+    grid-template-columns: 1fr;
+  }
+
+  .steps li {
+    min-height: 3rem;
+    padding: 0.25rem 0 0 4.25rem;
+  }
+
+  .steps li:not(:last-child)::after {
+    top: 3rem;
+    right: auto;
+    bottom: -2rem;
+    left: 1.375rem;
+    width: 0.25rem;
+    height: auto;
+  }
+}

@@ -1,0 +1,114 @@
+:host {
+  display: block;
+  position: relative;
+  min-height: 11rem;
+  background: linear-gradient(var(--app-brand), #3f86dc 60%);
+}
+
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sun {
+  fill: #ffd98a;
+}
+
+.clouds {
+  fill: #fff;
+  opacity: 0.75;
+  animation: drift 24s ease-in-out infinite alternate;
+}
+
+.far-hill {
+  fill: var(--app-sky);
+}
+
+.middle-hill {
+  fill: #4f97e0;
+}
+
+.near-hill {
+  fill: #1c54ad;
+}
+
+.trees {
+  fill: var(--app-brand);
+}
+
+.road {
+  fill: var(--app-brand-dark);
+}
+
+.lane {
+  stroke: var(--app-sky);
+  stroke-dasharray: 24 20;
+  stroke-width: 4;
+  animation: ride 0.9s linear infinite;
+}
+
+.car {
+  animation: bounce 0.9s ease-in-out infinite alternate;
+}
+
+.body {
+  fill: #fff;
+}
+
+.window {
+  fill: var(--app-sky-soft);
+}
+
+.people {
+  fill: var(--app-brand);
+}
+
+.light {
+  fill: #ffd98a;
+}
+
+.wheel {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: spin 1.2s linear infinite;
+}
+
+.tyre {
+  fill: #10233f;
+}
+
+.rim {
+  fill: var(--app-sky-soft);
+}
+
+.spoke {
+  stroke: #10233f;
+  stroke-width: 3;
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(60px);
+  }
+}
+
+/* One dash and one gap, so that the repetition does not show */
+@keyframes ride {
+  to {
+    stroke-dashoffset: 44;
+  }
+}
+
+@keyframes bounce {
+  to {
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(1turn);
+  }
+}

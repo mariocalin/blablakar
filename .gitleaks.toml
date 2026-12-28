@@ -1,0 +1,19 @@
+# The secret scan of the commits. It uses the default rules of gitleaks, except for the values below.
+# Allow only values that are public on purpose, and the exact value instead of its file, so that a real secret in the
+# same file is still found.
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Keys of the tokens in the local and acceptance profiles, and in compose.cloud.yaml. Only for development"
+regexes = [
+  '''^Y2E5OGQ3YTVjODgzZWI2NTkzMGMwNmE1OGZhNGJiNzZkYzA4ODEwYmE5MjM5NzE0ZDViYmFiYzIyMTE4ZWI5NzcxOGMzMDdhNjllNGYzZTBkNWVhZGI5OGUzYzVkZTU2Y2JiM2VlNDQxNWRmMTYxZTBmNjhhYTc3NDdlYWE5NTM=$''',
+  # The same key, because gitleaks also checks the decoded Base64
+  '''^ca98d7a5c883eb65930c06a58fa4bb76dc08810ba9239714d5bbabc22118eb97718c307a69e4f3e0d5eadb98e3c5de56cbb3ee4415df161e0f68aa7747eaa953$''',
+  '''^YmxhYmxha2FyLWNsb3VkLXB1YmxpYy1rZXktb25seS1mb3ItdGVzdHM=$''',
+]
+
+[[allowlists]]
+description = "Example user of the documentation, by email and by username"
+regexes = ['''^(jane@mail\.com|janedoe):12345ABCDE$''']

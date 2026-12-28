@@ -1,0 +1,62 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+
+.bar {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  justify-content: space-between;
+  padding: 0 max(1rem, calc((100% - 68rem) / 2));
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface);
+}
+
+.brand {
+  display: flex;
+  border-radius: var(--mat-sys-corner-small);
+  text-decoration: none;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+nav .active {
+  background: var(--app-sky-soft);
+}
+
+main {
+  box-sizing: border-box;
+  flex: 1;
+  width: 100%;
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 3rem 1rem 4rem;
+}
+
+footer {
+  padding: 1.5rem 1rem;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+  text-align: center;
+}
+
+@media (max-width: 30rem) {
+  main {
+    padding-top: 2rem;
+  }
+
+  nav {
+    gap: 0;
+  }
+
+  nav a {
+    padding: 0 0.5rem;
+  }
+}

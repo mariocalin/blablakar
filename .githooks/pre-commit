@@ -1,0 +1,13 @@
+#!/bin/sh
+# Rejects a commit that has secrets. It only reads the staged changes, so the files that Git does not commit, such as a
+# local .env, are never read. 'make hooks' turns it on. The exceptions are in .gitleaks.toml.
+
+if ! command -v gitleaks >/dev/null 2>&1; then
+  echo "✖ gitleaks is missing. Install it: https://github.com/gitleaks/gitleaks#installing" >&2
+  exit 1
+fi
+
+if ! gitleaks git --pre-commit --staged --redact --verbose --no-banner --log-level warn; then
+  echo "✖ Commit rejected by the secret scan. See 'Secret scan' in README.md" >&2
+  exit 1
+fi

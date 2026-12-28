@@ -1,0 +1,54 @@
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+
+.land {
+  fill: #1c54ad;
+  stroke: #1c54ad;
+  stroke-linejoin: round;
+  stroke-width: 6;
+}
+
+.city {
+  fill: var(--app-sky);
+  opacity: 0.5;
+}
+
+.route {
+  fill: none;
+  stroke: var(--app-sky);
+  stroke-dasharray: 1;
+  stroke-linecap: round;
+  stroke-width: 5;
+  animation: travel 1s ease-in-out;
+}
+
+.origin {
+  fill: var(--app-brand);
+  stroke: #fff;
+  stroke-width: 4;
+}
+
+.destination {
+  fill: #fff;
+}
+
+.hole {
+  fill: var(--app-brand);
+}
+
+@keyframes travel {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}

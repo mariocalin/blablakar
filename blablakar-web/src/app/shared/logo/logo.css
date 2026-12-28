@@ -1,0 +1,23 @@
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: var(--app-brand-dark);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+/* On a phone, the links of a user who is logged in need the space of the name */
+@media (max-width: 30rem) {
+  :host(.short) span {
+    display: none;
+  }
+}
+
+/* The smallest phones have no space for it next to any links */
+@media (max-width: 22.5rem) {
+  span {
+    display: none;
+  }
+}

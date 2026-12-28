@@ -1,0 +1,3 @@
+.license-plate:not(:placeholder-shown) {
+  text-transform: uppercase;
+}

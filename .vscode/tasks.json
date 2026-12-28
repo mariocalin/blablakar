@@ -1,0 +1,49 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "database",
+      "type": "shell",
+      "command": "make db",
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent" }
+    },
+    {
+      "label": "spa-server",
+      "type": "shell",
+      "command": "npm start",
+      // Without the variable, Angular asks about usage data and waits for the answer
+      "options": {
+        "cwd": "${workspaceFolder}/blablakar-web",
+        "env": { "NG_CLI_ANALYTICS": "false" }
+      },
+      "isBackground": true,
+      "presentation": { "reveal": "silent", "panel": "dedicated" },
+      "problemMatcher": {
+        "owner": "angular",
+        "pattern": { "regexp": "^never (.*):(\\d+) (.*)$", "file": 1, "line": 2, "message": 3 },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Building\\.\\.\\.",
+          "endsPattern": "Local.*http|bundle generation failed"
+        }
+      }
+    },
+    {
+      // VS Code stops the server when it resolves the input. The echo does nothing
+      "label": "spa-server-stop",
+      "type": "shell",
+      "command": "echo ${input:stop-spa-server}",
+      "problemMatcher": [],
+      "presentation": { "reveal": "never", "close": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "stop-spa-server",
+      "type": "command",
+      "command": "workbench.action.tasks.terminate",
+      "args": "spa-server"
+    }
+  ]
+}

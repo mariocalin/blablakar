@@ -1,0 +1,27 @@
+<svg viewBox="0 0 320 190">
+  <path class="ground" d="M20 168H300" />
+  <path
+    class="tyre"
+    d="M66 130h36v32a6 6 0 0 1-6 6H72a6 6 0 0 1-6-6zM218 130h36v32a6 6 0 0 1-6 6h-24a6 6 0 0 1-6-6z"
+  />
+  <path
+    class="body"
+    d="M84 76l18-46q5-12 18-12h80q13 0 18 12l18 46q20 6 20 26v36q0 10-10 10H74q-10 0-10-10v-36q0-20 20-26z"
+  />
+  <path class="window" d="M100 74l14-36q3-7 10-7h72q7 0 10 7l14 36z" />
+  <path class="bumper" d="M64 126h192v12q0 10-10 10H74q-10 0-10-10z" />
+  <path class="light" d="M66 92h28q6 0 6 6t-6 6H65zM254 92h-28q-6 0-6 6t6 6h29z" />
+  <rect class="plate" x="110" y="106" width="100" height="26" rx="4" />
+  <path class="band" d="M114 106h14v26h-14a4 4 0 0 1-4-4v-18a4 4 0 0 1 4-4z" />
+  <text y="124">
+    <tspan class="country" x="119">{{ country() }}</tspan>
+    <tspan class="number" x="169">{{ plateNumber() }}</tspan>
+  </text>
+</svg>
+<h2 [class.empty]="!model()">{{ model() || 'Model' }}</h2>
+<p class="seats">
+  @for (passenger of passengers(); track passenger) {
+    <mat-icon svgIcon="person" />
+  }
+  <span>{{ seats() ?? 0 }} {{ seats() === 1 ? 'passenger' : 'passengers' }}</span>
+</p>
