@@ -1,0 +1,127 @@
+# Requests to try the API by hand, for the REST Client extension of VS Code (humao.rest-client).
+#
+# Start the application with `make run`, and send the requests from top to bottom: some of them use the answer of an
+# earlier one. Each title has the status you should get. The users stay in the database, so from the second time on,
+# "Register" answers 400. You can go on with the login.
+
+@host = http://localhost:8080
+@password = 12345ABCDE
+@driverEmail = driver@mail.com
+@passengerEmail = passenger@mail.com
+
+### ---------- Users ----------
+
+### Register the driver: 201
+POST {{host}}/api/v1/user/register
+Content-Type: application/json
+
+{
+  "email": "{{driverEmail}}",
+  "username": "driver",
+  "password": "{{password}}"
+}
+
+### Register the passenger: 201
+POST {{host}}/api/v1/user/register
+Content-Type: application/json
+
+{
+  "email": "{{passengerEmail}}",
+  "username": "passenger",
+  "password": "{{password}}"
+}
+
+### Log in as the driver: 200
+# @name driverLogin
+POST {{host}}/api/token
+Authorization: Basic {{driverEmail}} {{password}}
+
+### Log in as the passenger: 200
+# @name passengerLogin
+POST {{host}}/api/token
+Authorization: Basic {{passengerEmail}} {{password}}
+
+### Get the current user: 200
+GET {{host}}/api/v1/user
+Authorization: Bearer {{driverLogin.response.body.$.access_token}}
+
+### ---------- Vehicles ----------
+
+### Create a vehicle, with a random license plate: 201
+# @name vehicle
+POST {{host}}/api/v1/vehicle/
+Authorization: Bearer {{driverLogin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "model": "Dacia Sandero",
+  "seats": 4,
+  "licensePlate": "ES{{$randomInt 1000 9999}}BCD",
+  "registrationDate": "2020-05-01"
+}
+
+### Get the vehicle: 200
+GET {{host}}/api/v1/vehicle/{{vehicle.response.body.$.id}}
+Authorization: Bearer {{driverLogin.response.body.$.access_token}}
+
+### ---------- Trips ----------
+
+### Create a trip: 201
+# @name trip
+POST {{host}}/api/v1/trip/
+Authorization: Bearer {{driverLogin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "vehicleId": "{{vehicle.response.body.$.id}}",
+  "name": "Murcia - Madrid",
+  "date": "2030-01-01T10:00:00+01:00",
+  "origin": { "latitude": 38.0053, "longitude": -1.1573 },
+  "destination": { "latitude": 40.4194, "longitude": -3.6926 },
+  "seats": 3
+}
+
+### Request a seat as the passenger: 201. The log shows the email to the driver a few seconds later
+POST {{host}}/api/v1/trip/{{trip.response.body.$.id}}/seat-request
+Authorization: Bearer {{passengerLogin.response.body.$.access_token}}
+
+### ---------- Errors, to see them in the log ----------
+
+### Request the same seat again: 400. The log shows USER_ALREADY_REQUESTED
+POST {{host}}/api/v1/trip/{{trip.response.body.$.id}}/seat-request
+Authorization: Bearer {{passengerLogin.response.body.$.access_token}}
+
+### Request a seat in your own trip: 400. The log shows OWNER_CANNOT_REQUEST
+POST {{host}}/api/v1/trip/{{trip.response.body.$.id}}/seat-request
+Authorization: Bearer {{driverLogin.response.body.$.access_token}}
+
+### Create a trip with more seats than the vehicle: 400. The log shows SEATS_EXCEED_VEHICLE
+POST {{host}}/api/v1/trip/
+Authorization: Bearer {{driverLogin.response.body.$.access_token}}
+Content-Type: application/json
+
+{
+  "vehicleId": "{{vehicle.response.body.$.id}}",
+  "name": "Murcia - Madrid",
+  "date": "2030-01-01T10:00:00+01:00",
+  "origin": { "latitude": 38.0053, "longitude": -1.1573 },
+  "destination": { "latitude": 40.4194, "longitude": -3.6926 },
+  "seats": 9
+}
+
+### Register with wrong fields: 400. The log shows the fields, but not their values
+POST {{host}}/api/v1/user/register
+Content-Type: application/json
+
+{
+  "email": "not-an-email",
+  "username": "abc",
+  "password": "123"
+}
+
+### Log in with a wrong password: 401. The log shows "Login rejected"
+POST {{host}}/api/token
+Authorization: Basic {{driverEmail}} wrong-password
+
+### Get the current user without a token: 401
+GET {{host}}/api/v1/user

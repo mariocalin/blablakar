@@ -1,0 +1,6 @@
+# Prettier only reads the .gitignore of this folder, and the one of the repository is in its root
+package-lock.json
+target/
+.angular/
+# OpenAPI Generator writes it, with its own style
+src/generated/

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<FindBugsFilter>
+    <!-- Spring injects the JDBC objects, and the repositories have to share them, not copy them -->
+    <Match>
+        <Class name="~.*\.Jdbc\w+Repository"/>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+    </Match>
+    <!-- The text of an email must not depend on the operating system, so it uses \n instead of %n -->
+    <Match>
+        <Class name="com.github.mariocalin.blablakar.app.notification.out.email.EmailNotificationChannel"/>
+        <Bug pattern="VA_FORMAT_STRING_USES_NEWLINE"/>
+    </Match>
+</FindBugsFilter>

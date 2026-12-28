@@ -1,0 +1,21 @@
+<svg viewBox="0 0 412 336" aria-hidden="true">
+  <path class="land" [attr.d]="land" />
+  @for (city of cities; track $index) {
+    <circle class="city" [attr.cx]="city.x" [attr.cy]="city.y" r="2.5" />
+  }
+
+  <!-- A new route is a new element, so that its animation starts again -->
+  @for (path of route() ? [route()] : []; track path) {
+    <path class="route" [attr.d]="path" pathLength="1" />
+  }
+
+  @if (start(); as start) {
+    <circle class="origin" [attr.cx]="start.x" [attr.cy]="start.y" r="7" />
+  }
+  @if (end(); as end) {
+    <g [attr.transform]="'translate(' + end.x + ' ' + end.y + ')'">
+      <path class="destination" d="M0 0C-4-8-12-14-12-23a12 12 0 0 1 24 0C12-14 4-8 0 0z" />
+      <circle class="hole" cy="-23" r="4.5" />
+    </g>
+  }
+</svg>

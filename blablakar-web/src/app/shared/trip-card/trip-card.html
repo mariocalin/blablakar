@@ -1,0 +1,13 @@
+@if (name()) {
+  <p class="name">{{ name() }}</p>
+}
+<ol class="route">
+  <li [class.empty]="!origin()">{{ origin() || 'Origin' }}</li>
+  <li [class.empty]="!destination()">{{ destination() || 'Destination' }}</li>
+</ol>
+<p class="details">
+  <span>{{ date() ? (date() | date: 'EEE d MMM y, HH:mm') : 'Date and time' }}</span>
+  @if (seats(); as seats) {
+    <span>{{ seats }} {{ seats === 1 ? 'seat' : 'seats' }}</span>
+  }
+</p>

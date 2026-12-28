@@ -1,0 +1,32 @@
+<mat-toolbar class="bar">
+  <a class="brand" routerLink="/" aria-label="Blablakar, home"
+    ><app-logo [class.short]="isLoggedIn()"
+  /></a>
+  <nav aria-label="Main">
+    @if (isLoggedIn()) {
+      <a
+        matButton
+        routerLink="/vehicles"
+        routerLinkActive="active"
+        ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: true }"
+        >My vehicles</a
+      >
+      <a matButton routerLink="/trips/new" routerLinkActive="active" ariaCurrentWhenActive="page"
+        >Publish a trip</a
+      >
+      <button matIconButton type="button" aria-label="Log out" title="Log out" (click)="logOut()">
+        <mat-icon svgIcon="logout" />
+      </button>
+    } @else {
+      <a matButton routerLink="/login">Log in</a>
+      <a matButton="filled" routerLink="/register">Create account</a>
+    }
+  </nav>
+</mat-toolbar>
+
+<main>
+  <router-outlet />
+</main>
+
+<footer>Blablakar. Share your car trips.</footer>

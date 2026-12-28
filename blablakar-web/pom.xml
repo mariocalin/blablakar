@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.github.mariocalin</groupId>
+        <artifactId>blablakar</artifactId>
+        <version>0.1.0-SNAPSHOT</version>
+    </parent>
+
+    <artifactId>blablakar-web</artifactId>
+    <packaging>jar</packaging>
+    <description>The Angular SPA, packaged as static resources that blablakar-app serves.</description>
+
+    <properties>
+        <skipTests>false</skipTests>
+        <!-- -Dweb.skipTests skips only the tests of the SPA. The targets of the Makefile for the API use it -->
+        <web.skipTests>${skipTests}</web.skipTests>
+        <openapi-generator.version>7.28.0</openapi-generator.version>
+    </properties>
+
+    <!-- Runs the npm of the system. npm ci fails if Node is older than the version in "engines" of package.json,
+         because .npmrc sets engine-strict. ng build writes to target/classes/META-INF/resources (see angular.json),
+         so the jar of this module has the files that SpaConfig of blablakar-app serves. -->
+    <build>
+        <plugins>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <configuration>
+                    <executable>npm</executable>
+                </configuration>
+                <executions>
+                    <execution>
+                        <?m2e ignore?>
+                        <id>npm-ci</id>
+                        <phase>generate-resources</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>ci</argument>
+                                <argument>--no-audit</argument>
+                                <argument>--no-fund</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <?m2e ignore?>
+                        <id>npm-build</id>
+                        <phase>compile</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <arguments>
+                                <argument>run</argument>
+                                <argument>build</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <?m2e ignore?>
+                        <id>npm-test</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>exec</goal>
+                        </goals>
+                        <configuration>
+                            <skip>${web.skipTests}</skip>
+                            <arguments>
+                                <argument>test</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <!-- Generates the TypeScript client of the API. It is not part of the build: 'make openapi' runs it, and the
+                 result is in Git, so the SPA builds without the backend -->
+            <plugin>
+                <groupId>org.openapitools</groupId>
+                <artifactId>openapi-generator-maven-plugin</artifactId>
+                <version>${openapi-generator.version}</version>
+                <configuration>
+                    <inputSpec>${project.basedir}/../blablakar-app/target/openapi.json</inputSpec>
+                    <generatorName>typescript-angular</generatorName>
+                    <output>${project.basedir}/src/generated/api</output>
+                    <cleanupOutput>true</cleanupOutput>
+                    <openapiGeneratorIgnoreList>
+                        <file>.gitignore</file>
+                        <file>README.md</file>
+                        <file>git_push.sh</file>
+                    </openapiGeneratorIgnoreList>
+                    <configOptions>
+                        <ngVersion>22.0.0</ngVersion>
+                        <fileNaming>kebab-case</fileNaming>
+                    </configOptions>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+</project>

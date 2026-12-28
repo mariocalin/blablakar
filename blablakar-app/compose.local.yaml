@@ -1,0 +1,37 @@
+# The database and the email server of 'make run', for the 'local' profile. The password is public: do not use this file
+# in production.
+name: blablakar
+
+services:
+  # It keeps its data in a volume
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: blablakar
+      MARIADB_USER: blablakar
+      MARIADB_PASSWORD: blablakar
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    ports:
+      - "127.0.0.1:3306:3306"
+    volumes:
+      - mariadb-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  # It receives every email and delivers none. They are at http://localhost:8025, until it stops
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+volumes:
+  mariadb-data:

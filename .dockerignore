@@ -1,0 +1,19 @@
+# Docker only needs what builds the application, so a change in anything else does not build it again
+*
+
+# Maven reads the pom.xml of every module, also of the ones that it does not build
+!pom.xml
+!*/pom.xml
+!.mvn
+
+!blablakar-core/src/main
+!blablakar-app/src/main
+
+!blablakar-web/src
+!blablakar-web/public
+!blablakar-web/package.json
+!blablakar-web/package-lock.json
+!blablakar-web/.npmrc
+!blablakar-web/angular.json
+!blablakar-web/tsconfig*.json
+**/*.spec.ts

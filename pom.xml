@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xmlns="http://maven.apache.org/POM/4.0.0"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <groupId>org.springframework.boot</groupId>
+        <relativePath/>
+        <version>4.2.0</version> <!-- lookup parent from repository -->
+    </parent>
+
+    <description>Skills showcase project.</description>
+    <groupId>com.github.mariocalin</groupId>
+    <version>0.1.0-SNAPSHOT</version>
+    <artifactId>blablakar</artifactId>
+    <packaging>pom</packaging>
+
+    <modules>
+        <module>blablakar-core</module>
+        <module>blablakar-web</module>
+        <module>blablakar-app</module>
+        <module>blablakar-acceptance</module>
+    </modules>
+
+    <properties>
+        <java.version>27</java.version>
+        <errorprone.version>2.54.0</errorprone.version>
+        <nullaway.version>0.14.4</nullaway.version>
+        <!-- Only blablakar-app can start, also with 'mvn spring-boot:run -pl blablakar-app -am' -->
+        <spring-boot.run.skip>true</spring-boot.run.skip>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <artifactId>blablakar-core</artifactId>
+                <groupId>com.github.mariocalin</groupId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <artifactId>blablakar-web</artifactId>
+                <groupId>com.github.mariocalin</groupId>
+                <version>${project.version}</version>
+            </dependency>
+
+            <!-- UTILS AND JAVA LIBRARIES -->
+            <dependency>
+                <artifactId>commons-validator</artifactId>
+                <groupId>commons-validator</groupId>
+                <version>1.11.0</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <build>
+        <pluginManagement>
+            <plugins>
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-compiler-plugin</artifactId>
+                    <executions>
+                        <!-- Error Prone and NullAway (null checks) on production code only.
+                             AnnotatedPackages makes everything in our packages non-null unless it is @Nullable.
+                             Error Prone needs the JVM flags in .mvn/jvm.config. -->
+                        <execution>
+                            <id>default-compile</id>
+                            <configuration>
+                                <compilerArgs>
+                                    <arg>-XDcompilePolicy=simple</arg>
+                                    <arg>--should-stop=ifError=FLOW</arg>
+                                    <arg>-Xplugin:ErrorProne -Xep:NullAway:ERROR -XepOpt:NullAway:AnnotatedPackages=com.github.mariocalin.blablakar -XepOpt:NullAway:JSpecifyMode=true</arg>
+                                </compilerArgs>
+                                <annotationProcessorPaths>
+                                    <path>
+                                        <groupId>com.google.errorprone</groupId>
+                                        <artifactId>error_prone_core</artifactId>
+                                        <version>${errorprone.version}</version>
+                                    </path>
+                                    <path>
+                                        <groupId>com.uber.nullaway</groupId>
+                                        <artifactId>nullaway</artifactId>
+                                        <version>${nullaway.version}</version>
+                                    </path>
+                                </annotationProcessorPaths>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
+                    <groupId>com.diffplug.spotless</groupId>
+                    <artifactId>spotless-maven-plugin</artifactId>
+                    <version>3.12.0</version>
+                    <executions>
+                        <execution>
+                            <goals>
+                                <goal>check</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                    <configuration>
+                        <java>
+                            <includes>
+                                <include>src/main/java/**/*.java</include>
+                                <include>src/test/java/**/*.java</include>
+                            </includes>
+                            <googleJavaFormat>
+                                <version>2.0.0</version>
+                                <style>GOOGLE</style>
+                                <reflowLongStrings>true</reflowLongStrings>
+                                <formatJavadoc>false</formatJavadoc>
+                            </googleJavaFormat>
+                        </java>
+                    </configuration>
+                </plugin>
+                <plugin>
+                    <groupId>com.github.spotbugs</groupId>
+                    <artifactId>spotbugs-maven-plugin</artifactId>
+                    <version>4.10.5.0</version>
+                    <executions>
+                        <!-- Report only: findings do not fail the build -->
+                        <execution>
+                            <phase>verify</phase>
+                            <goals>
+                                <goal>spotbugs</goal>
+                            </goals>
+                        </execution>
+                    </executions>
+                    <configuration>
+                        <htmlOutput>true</htmlOutput>
+                    </configuration>
+                </plugin>
+                <!-- Only 'make coverage' runs it, so the other builds do not measure the coverage -->
+                <plugin>
+                    <groupId>org.jacoco</groupId>
+                    <artifactId>jacoco-maven-plugin</artifactId>
+                    <version>0.8.16</version>
+                    <configuration>
+                        <!-- Each run starts again, without the data of the last one -->
+                        <append>false</append>
+                        <!-- The report has the module itself too, not only the modules that it uses -->
+                        <includeCurrentProject>true</includeCurrentProject>
+                    </configuration>
+                </plugin>
+            </plugins>
+        </pluginManagement>
+        <plugins>
+            <!-- Fails the build early with a clear message if Maven or the JDK is too old.
+                 Maven 3.8.9 is the minimum that spotbugs-maven-plugin needs.
+                 The Java rule uses maven.compiler.release because ${java.version} resolves to the JDK that runs Maven. -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-enforcer-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>enforce-versions</id>
+                        <goals>
+                            <goal>enforce</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <requireMavenVersion>
+                                    <version>3.8.9</version>
+                                </requireMavenVersion>
+                                <requireJavaVersion>
+                                    <version>${maven.compiler.release}</version>
+                                </requireJavaVersion>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+</project>

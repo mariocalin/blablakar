@@ -1,0 +1,41 @@
+<svg viewBox="0 0 480 640" preserveAspectRatio="xMidYMax slice">
+  <circle class="sun" cx="350" cy="250" r="58" />
+  <g class="clouds">
+    <path d="M70 180a22 22 0 0 1 42-9 17 17 0 0 1 27 9z" />
+    <path d="M250 120a17 17 0 0 1 32-7 13 13 0 0 1 21 7z" />
+  </g>
+
+  <path class="far-hill" d="M0 400C70 320 130 310 210 370S360 300 480 350V640H0z" />
+  <path class="middle-hill" d="M0 450C110 380 190 440 280 430S420 380 480 420V640H0z" />
+  <path class="near-hill" d="M0 510C120 470 220 500 320 480S440 480 480 490V640H0z" />
+
+  <g class="trees">
+    <path d="M62 498l16-44 16 44zM100 494l12-32 12 32zM396 486l16-46 16 46z" />
+  </g>
+
+  <path class="road" d="M0 550H480V640H0z" />
+  <path class="lane" d="M-44 604H524" />
+
+  <g transform="translate(150 500)">
+    <g class="car">
+      <path
+        class="body"
+        d="M6 62V44q0-9 10-12l24-5 24-19q5-4 12-4h44q8 0 13 5l20 20 18 5q11 3 11 13v15z"
+      />
+      <path class="window" d="M52 28l19-15q3-2 7-2h16v17zM101 11h18q5 0 8 3l14 14h-40z" />
+      <g class="people">
+        <path d="M74 28v-3a7 7 0 0 1 14 0v3zM108 28v-3a7 7 0 0 1 14 0v3z" />
+        <circle cx="81" cy="15.5" r="4" />
+        <circle cx="115" cy="15.5" r="4" />
+      </g>
+      <path class="light" d="M170 40h10q2 3 2 8h-9q-3 0-3-4z" />
+    </g>
+    @for (x of [44, 142]; track x) {
+      <g class="wheel">
+        <circle class="tyre" [attr.cx]="x" cy="62" r="15" />
+        <circle class="rim" [attr.cx]="x" cy="62" r="8" />
+        <path class="spoke" [attr.d]="'M' + (x - 8) + ' 62h16'" />
+      </g>
+    }
+  </g>
+</svg>

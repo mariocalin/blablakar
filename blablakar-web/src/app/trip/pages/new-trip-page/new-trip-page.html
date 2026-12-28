@@ -1,0 +1,129 @@
+@if (vehicles.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading your vehicles" />
+} @else if (vehicles.error()) {
+  <div class="form-page">
+    <h1>Publish a trip</h1>
+    <p role="alert">We could not load your vehicles, and a trip needs one.</p>
+    <p><button matButton="outlined" type="button" (click)="vehicles.reload()">Try again</button></p>
+  </div>
+} @else if (vehicles.value()?.length === 0) {
+  <div class="form-page">
+    <h1>Add your car first</h1>
+    <p>A trip needs a vehicle, so that we know how many seats you can offer.</p>
+    <p><a matButton="filled" routerLink="/vehicles/new">Add a vehicle</a></p>
+  </div>
+} @else if (published(); as trip) {
+  <div class="form-layout">
+    <div role="status">
+      <mat-icon class="done" svgIcon="check" />
+      <h1>Your trip is published</h1>
+      <app-trip-card
+        class="result"
+        [name]="trip.name"
+        [origin]="preview().origin"
+        [destination]="preview().destination"
+        [date]="trip.date"
+        [seats]="trip.seats"
+      />
+      <button matButton="filled" type="button" (click)="publishAnother()">
+        Publish another trip
+      </button>
+    </div>
+    <div class="side">
+      <app-route-map
+        [origin]="tripForm.origin().value()"
+        [destination]="tripForm.destination().value()"
+      />
+    </div>
+  </div>
+} @else {
+  <div class="form-layout">
+    <div>
+      <h1>Publish a trip</h1>
+      <form class="form" [formRoot]="tripForm">
+        <mat-form-field>
+          <mat-label>From</mat-label>
+          <mat-icon matIconPrefix svgIcon="origin" />
+          <mat-select [formField]="tripForm.origin">
+            @for (city of cities; track city.name) {
+              <mat-option [value]="city">{{ city.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ tripForm.origin().errors().at(0)?.message }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>To</mat-label>
+          <mat-icon matIconPrefix svgIcon="destination" />
+          <mat-select [formField]="tripForm.destination">
+            @for (city of cities; track city.name) {
+              <mat-option [value]="city">{{ city.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-error>{{ tripForm.destination().errors().at(0)?.message }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field floatLabel="always">
+          <mat-label>Date and time</mat-label>
+          <mat-icon matIconPrefix svgIcon="date" />
+          <input matInput type="datetime-local" [formField]="tripForm.date" />
+          <mat-hint>In your local time</mat-hint>
+          <mat-error>{{ tripForm.date().errors().at(0)?.message }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Vehicle</mat-label>
+          <mat-icon matIconPrefix svgIcon="car" />
+          <mat-select [formField]="tripForm.vehicleId">
+            @for (vehicle of vehicles.value(); track vehicle.id) {
+              <mat-option [value]="vehicle.id"
+                >{{ vehicle.model }}, {{ vehicle.licensePlate }}</mat-option
+              >
+            }
+          </mat-select>
+          <mat-error>{{ tripForm.vehicleId().errors().at(0)?.message }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Seats you offer (optional)</mat-label>
+          <mat-icon matIconPrefix svgIcon="seat" />
+          <input matInput type="number" inputmode="numeric" [formField]="tripForm.seats" />
+          <mat-hint>If you leave it empty, you offer all of them</mat-hint>
+          <mat-error>{{ tripForm.seats().errors().at(0)?.message }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label>Name of the trip (optional)</mat-label>
+          <mat-icon matIconPrefix svgIcon="label" />
+          <input matInput [formField]="tripForm.name" />
+          <mat-hint>If you leave it empty, we use the two cities</mat-hint>
+          <mat-error>{{ tripForm.name().errors().at(0)?.message }}</mat-error>
+        </mat-form-field>
+
+        @if (failure()) {
+          <p class="failure" role="alert">{{ failure() }}</p>
+        }
+
+        <button matButton="filled" type="submit" [disabled]="tripForm().submitting()">
+          Publish trip
+        </button>
+      </form>
+    </div>
+
+    <aside class="side" aria-label="Preview of the trip">
+      <div class="preview">
+        <app-route-map
+          [origin]="tripForm.origin().value()"
+          [destination]="tripForm.destination().value()"
+        />
+        <app-trip-card
+          [name]="preview().name"
+          [origin]="preview().origin"
+          [destination]="preview().destination"
+          [date]="preview().date"
+          [seats]="preview().seats"
+        />
+      </div>
+    </aside>
+  </div>
+}

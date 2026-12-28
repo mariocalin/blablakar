@@ -1,0 +1,45 @@
+<div class="form-layout">
+  <div>
+    <h1>Create your account</h1>
+    <p>Already have one? <a routerLink="/login">Log in</a></p>
+
+    <form class="form" [formRoot]="registerForm">
+      <mat-form-field>
+        <mat-label>Email</mat-label>
+        <mat-icon matIconPrefix svgIcon="mail" />
+        <input matInput type="email" autocomplete="username" [formField]="registerForm.email" />
+        <mat-error>{{ registerForm.email().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Username</mat-label>
+        <mat-icon matIconPrefix svgIcon="person" />
+        <input matInput autocomplete="nickname" [formField]="registerForm.username" />
+        <mat-hint>From 5 to 24 characters</mat-hint>
+        <mat-error>{{ registerForm.username().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Password</mat-label>
+        <mat-icon matIconPrefix svgIcon="lock" />
+        <input
+          matInput
+          type="password"
+          autocomplete="new-password"
+          [formField]="registerForm.password"
+        />
+        <mat-hint>At least 6 characters</mat-hint>
+        <mat-error>{{ registerForm.password().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      @if (failure()) {
+        <p class="failure" role="alert">{{ failure() }}</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="registerForm().submitting()">
+        Create account
+      </button>
+    </form>
+  </div>
+  <app-landscape class="side banner" aria-hidden="true" />
+</div>

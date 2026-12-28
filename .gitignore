@@ -1,0 +1,50 @@
+HELP.md
+target/
+!.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+build/
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### VS Code ###
+.vscode/*
+!.vscode/launch.json
+!.vscode/tasks.json
+
+### Angular (blablakar-web) ###
+/blablakar-web/node_modules/
+/blablakar-web/.angular/
+/blablakar-web/dist/
+/blablakar-web/out-tsc/
+/blablakar-web/coverage/
+/blablakar-web/src/generated/api/.openapi-generator/
+/blablakar-web/src/generated/api/.openapi-generator-ignore
+npm-debug.log
+__screenshots__/
+.DS_Store
+
+### Local secrets ###
+.env

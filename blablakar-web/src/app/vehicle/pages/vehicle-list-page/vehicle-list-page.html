@@ -1,0 +1,41 @@
+<header>
+  <h1>My vehicles</h1>
+  @if (vehicles.hasValue() && vehicles.value().length > 0) {
+    <a matButton="tonal" routerLink="/vehicles/new"><mat-icon svgIcon="add" />Add a vehicle</a>
+  }
+</header>
+
+@if (vehicles.isLoading()) {
+  <mat-progress-bar mode="indeterminate" aria-label="Loading your vehicles" />
+} @else if (vehicles.error()) {
+  <div class="notice" role="alert">
+    <p>We could not load your vehicles.</p>
+    <button matButton="outlined" type="button" (click)="vehicles.reload()">Try again</button>
+  </div>
+} @else {
+  <ul>
+    @for (vehicle of vehicles.value(); track vehicle.id) {
+      <li>
+        <mat-card appearance="outlined">
+          <app-vehicle-card
+            [model]="vehicle.model"
+            [licensePlate]="vehicle.licensePlate"
+            [seats]="vehicle.seats"
+          />
+          <mat-card-actions>
+            <a matButton routerLink="/trips/new" [queryParams]="{ vehicle: vehicle.id }"
+              >Publish a trip</a
+            >
+          </mat-card-actions>
+        </mat-card>
+      </li>
+    } @empty {
+      <li class="notice">
+        <mat-icon svgIcon="car" />
+        <p>Add the car that you drive, and you can publish your first trip.</p>
+        <a matButton="filled" routerLink="/vehicles/new">Add a vehicle</a>
+      </li>
+    }
+  </ul>
+  <p class="limit">For now, you only see here the vehicles that you added from this browser.</p>
+}

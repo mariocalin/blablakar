@@ -1,0 +1,60 @@
+<div class="form-layout">
+  <div>
+    <h1>Add a vehicle</h1>
+    <p>You choose it later, when you publish a trip.</p>
+
+    <form class="form" [formRoot]="vehicleForm">
+      <mat-form-field>
+        <mat-label>Model</mat-label>
+        <mat-icon matIconPrefix svgIcon="car" />
+        <input matInput placeholder="Dacia Sandero" [formField]="vehicleForm.model" />
+        <mat-error>{{ vehicleForm.model().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>License plate</mat-label>
+        <mat-icon matIconPrefix svgIcon="licensePlate" />
+        <input
+          matInput
+          class="license-plate"
+          placeholder="ES1234BCD"
+          autocomplete="off"
+          [formField]="vehicleForm.licensePlate"
+        />
+        <mat-hint>With the two letters of the country first</mat-hint>
+        <mat-error>{{ vehicleForm.licensePlate().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field>
+        <mat-label>Seats for passengers</mat-label>
+        <mat-icon matIconPrefix svgIcon="seat" />
+        <input matInput type="number" inputmode="numeric" [formField]="vehicleForm.seats" />
+        <mat-hint>Do not count the seat of the driver</mat-hint>
+        <mat-error>{{ vehicleForm.seats().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field floatLabel="always">
+        <mat-label>Registration date (optional)</mat-label>
+        <mat-icon matIconPrefix svgIcon="date" />
+        <input matInput type="date" [formField]="vehicleForm.registrationDate" />
+        <mat-hint>If you leave it empty, we use today</mat-hint>
+        <mat-error>{{ vehicleForm.registrationDate().errors().at(0)?.message }}</mat-error>
+      </mat-form-field>
+
+      @if (failure()) {
+        <p class="failure" role="alert">{{ failure() }}</p>
+      }
+
+      <button matButton="filled" type="submit" [disabled]="vehicleForm().submitting()">
+        Add vehicle
+      </button>
+    </form>
+  </div>
+  <aside class="side" aria-label="Preview of the vehicle">
+    <app-vehicle-card
+      [model]="vehicleForm.model().value()"
+      [licensePlate]="vehicleForm.licensePlate().value()"
+      [seats]="vehicleForm.seats().value()"
+    />
+  </aside>
+</div>

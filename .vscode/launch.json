@@ -1,0 +1,31 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "API",
+      "type": "java",
+      "request": "launch",
+      "mainClass": "com.github.mariocalin.blablakar.app.BlablakarApplication",
+      "projectName": "com.github.mariocalin-blablakar-app",
+      "env": { "SPRING_PROFILES_ACTIVE": "local" },
+      "console": "integratedTerminal",
+      "preLaunchTask": "database"
+    },
+    {
+      "name": "SPA",
+      "type": "chrome",
+      "request": "launch",
+      "url": "http://localhost:4200",
+      "webRoot": "${workspaceFolder}/blablakar-web",
+      "preLaunchTask": "spa-server",
+      "postDebugTask": "spa-server-stop"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "API + SPA",
+      "configurations": ["API", "SPA"],
+      "stopAll": true
+    }
+  ]
+}

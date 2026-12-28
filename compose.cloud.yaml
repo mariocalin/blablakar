@@ -1,0 +1,99 @@
+# A small copy of a cloud environment, for the end-to-end tests of 'make e2e'. The application runs from its image, gets
+# its configuration from environment variables and sends its traces and its log to Grafana. Only the API and the pages of
+# Grafana and Mailpit can be reached from this machine. Its keys and passwords are public: do not use this file in
+# production.
+name: blablakar-cloud
+
+services:
+  app:
+    build: .
+    image: blablakar-app:local
+    # The limits that a cluster can set, so that the tests check that the image works with them
+    read_only: true
+    tmpfs:
+      - /tmp
+    environment:
+      # The profile of the tests, which sends the emails to Mailpit, without TLS. The variables replace the other values
+      SPRING_PROFILES_ACTIVE: acceptance
+      SERVER_PORT: 8080
+      # It only listens inside the container
+      MANAGEMENT_SERVER_PORT: 8081
+      JWT_SECRET: YmxhYmxha2FyLWNsb3VkLXB1YmxpYy1rZXktb25seS1mb3ItdGVzdHM=
+      SPRING_DATASOURCE_URL: jdbc:mariadb://mariadb:3306/blablakar
+      SPRING_DATASOURCE_USERNAME: blablakar
+      SPRING_DATASOURCE_PASSWORD: blablakar
+      SPRING_MAIL_HOST: mailpit
+      SPRING_MAIL_PORT: 1025
+      MANAGEMENT_OPENTELEMETRY_TRACING_EXPORT_OTLP_ENDPOINT: http://grafana:4318/v1/traces
+      MANAGEMENT_OPENTELEMETRY_LOGGING_EXPORT_OTLP_ENDPOINT: http://grafana:4318/v1/logs
+      # Every request has a trace. A real environment keeps only a part of them
+      MANAGEMENT_TRACING_SAMPLING_PROBABILITY: "1.0"
+    ports:
+      - "127.0.0.1:8090:8080"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      grafana:
+        condition: service_started
+    # The same path as the probe of Kubernetes. The image has no curl
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8080 &&
+          printf 'GET /readyz HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          grep -q UP <&3
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  # In memory, so each start is empty
+  mariadb:
+    image: mariadb:11.8
+    environment:
+      MARIADB_DATABASE: blablakar
+      MARIADB_USER: blablakar
+      MARIADB_PASSWORD: blablakar
+      MARIADB_RANDOM_ROOT_PASSWORD: "yes"
+    tmpfs:
+      - /var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  # It receives every email and delivers none. The tests read them with its API, on port 8027
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:8027:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 1s
+      timeout: 5s
+      retries: 60
+
+  # All in one: it keeps the traces in Tempo and the log in Loki, and shows them at http://localhost:3000, without a
+  # login. It has no volume, so each start is empty
+  grafana:
+    image: grafana/otel-lgtm:0.44.0
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      # The first page is the dashboard of Blablakar
+      GF_USERS_HOME_PAGE: /d/blablakar
+      GF_USERS_DEFAULT_THEME: light
+    volumes:
+      - ./grafana/dashboards.yaml:/otel-lgtm/grafana/conf/provisioning/dashboards/blablakar.yaml:ro
+      - ./grafana/blablakar.json:/otel-lgtm/blablakar.json:ro
+    # The one of the image, which only checks every 30 seconds
+    healthcheck:
+      test: ["CMD", "/otel-lgtm/docker/healthcheck.sh"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
