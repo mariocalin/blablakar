@@ -86,6 +86,8 @@ jobs:
         with:
           # git-cliff needs all the commits and the tags
           fetch-depth: 0
+          # main only accepts pull requests, except from a deploy key. The pushes of this job use it
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
 
       - uses: actions/setup-java@v6
         with:
