@@ -49,6 +49,10 @@ If it fails before step 4, `main` does not change: fix the problem and run it ag
 `main` while it runs. If only step 5 fails, the version is already published: create its release by hand with
 `gh release create`.
 
+`main` only accepts pull requests. The workflow can push to it because it uses a deploy key, which the rule of the
+branch lets through. Its private key is in the secret `RELEASE_DEPLOY_KEY` of the repository. To replace it, create
+another deploy key with write access, store its private key in the secret, and delete the old one.
+
 The changelog has the breaking changes, `feat`, `fix`, `perf` and `build`. [cliff.toml](../../cliff.toml) sets its
 format.
 
