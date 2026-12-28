@@ -13,7 +13,7 @@
 
     <description>Skills showcase project.</description>
     <groupId>com.github.mariocalin</groupId>
-    <version>0.1.1</version>
+    <version>0.1.2-SNAPSHOT</version>
     <artifactId>blablakar</artifactId>
     <packaging>pom</packaging>
 
