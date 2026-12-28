@@ -8,6 +8,49 @@ a work in progress: the [functional specification](docs/functional/specification
 [Project status](docs/functional/project-status.md) lists what is implemented so far. The
 [documentation index](docs/README.md) has all the documents.
 
+> Blablakar is a personal project to learn and to show code. It has no relation with BlaBlaCar, which has not approved
+> or sponsored it.
+
+![The web client, with the form to publish a trip from Murcia to Madrid and its route on a map](docs/images/publish-a-trip.png)
+
+## How it works
+
+A request goes through the adapters to a use case, and the use case works with the domain:
+
+```mermaid
+flowchart LR
+    Client["Web client<br/>or other API client"]
+    subgraph app["blablakar-app, with Spring Boot"]
+        In["Adapters in<br/>REST controllers"]
+        Bus["CommandBus<br/>and QueryBus"]
+        Out["Adapters out<br/>repositories, email"]
+    end
+    subgraph core["blablakar-core, plain Java"]
+        Handlers["Application<br/>command and query handlers"]
+        Domain["Domain<br/>records that validate themselves"]
+    end
+    External[("MariaDB<br/>and email server")]
+
+    Client -->|HTTP| In
+    In --> Bus
+    Bus --> Handlers
+    Handlers --> Domain
+    Handlers -->|"through interfaces"| Out
+    Out --> External
+```
+
+These are the main decisions:
+
+- **The core does not know Spring.** The domain and the use cases are in their own Maven module, without Spring, so the
+  compiler rejects any use of it. ArchUnit checks
+  [the other rules between layers](docs/technical/developer-guide.md#keep-the-layers-apart).
+- **The expected errors are values, not exceptions.** A use case returns a `Result`, and the code does not compile if a
+  controller [forgets the error](docs/technical/developer-guide.md#return-the-expected-errors).
+- **An invalid object cannot exist.** Values such as `LicensePlate` have their own type, and
+  [check their rules](docs/technical/developer-guide.md#make-invalid-objects-impossible) when they are created.
+- **The features react to events, and the emails wait in an outbox.** An email server that fails does not stop a
+  seat request, and [the email is sent later](docs/technical/notifications.md#emails-go-through-an-outbox).
+
 ## Tech stack
 
 - Java 27 and Maven (multi-module)
@@ -261,3 +304,7 @@ curl "http://localhost:8081/actuator/metrics/blablakar.commands?tag=command:Crea
 
 `blablakar.commands` counts the commands and measures their time. Its `ending` is `done`, `rejected` or `failed`. It
 appears after the first command. The metrics are in memory, so they start again with the application.
+
+## License
+
+[MIT](LICENSE). You can use, change and share the code if you keep the copyright notice.
